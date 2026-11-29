@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, MapPin, ArrowRight, Trophy, Users, Clock, ShieldCheck, Zap, Sparkles, BrainCircuit, Layers } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Trophy, Users, Clock, ShieldCheck, Zap, Sparkles, BrainCircuit, Layers, FileText, Download, Eye, X, Image as ImageIcon } from 'lucide-react';
 import { useEvent } from '../context/EventContext';
 import { EVENT_DETAILS } from '../data/eventData';
 
 export default function Hero({ onOpenRegister }) {
   const { eventSettings } = useEvent();
+  const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
 
   // Live Countdown to Event
   const [timeLeft, setTimeLeft] = useState({
@@ -83,11 +84,20 @@ export default function Hero({ onOpenRegister }) {
 
           <a
             href="#roadmap"
-            className="w-full sm:w-auto px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-chakra font-bold tracking-wider text-xs sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-chakra font-bold tracking-wider text-xs sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
           >
             <Layers className="w-5 h-5 text-blue-600 shrink-0" />
             <span>EXPLORE ROADMAP</span>
           </a>
+
+          <button
+            type="button"
+            onClick={() => setIsMediaModalOpen(true)}
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-chakra font-bold tracking-wider text-xs sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
+          >
+            <FileText className="w-5 h-5 text-amber-600 shrink-0" />
+            <span>BROCHURE & POSTER</span>
+          </button>
         </div>
 
       </div>
@@ -128,6 +138,134 @@ export default function Hero({ onOpenRegister }) {
 
         </div>
       </div>
+
+      {/* Official Brochure & Poster Viewer / Download Modal */}
+      {isMediaModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-3 sm:p-4 overflow-y-auto pointer-events-auto"
+          onClick={() => setIsMediaModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-6 text-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-amber-600" />
+                </div>
+                <div className="text-left">
+                  <h3 className="text-base font-chakra font-black text-slate-900 uppercase">
+                    TechAstra 2026 — Official Brochure & Poster
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-mono">
+                    1 Day EduAI Hackathon • Department of B.Sc. Data Science, Smt. CHM College
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMediaModalOpen(false)}
+                className="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
+                title="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body: Two Cards (Brochure PDF & Event Poster JPG) */}
+            <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[80vh] overflow-y-auto text-left">
+              
+              {/* Card 1: Official Brochure PDF */}
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                      PDF DOCUMENT • 8 PAGES
+                    </span>
+                    <FileText className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <h4 className="text-lg font-chakra font-black text-slate-900">Official Event Brochure</h4>
+                  <p className="text-xs text-slate-600 font-mono leading-relaxed">
+                    Complete hackathon guide including eligibility, EduAI tracks, stages & timelines, judging criteria, rules, and contact information.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center">
+                    <FileText className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <div className="text-xs font-mono font-bold text-slate-800">TechAstra-2026-Brochure.pdf</div>
+                  <div className="text-[10px] font-mono text-slate-400">Official 1 Day Hackathon Rulebook</div>
+                </div>
+
+                <div className="flex items-center gap-2.5 pt-2">
+                  <a
+                    href="/TechAstra-2026-Brochure.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <Eye className="w-4 h-4 text-blue-600" />
+                    <span>View PDF</span>
+                  </a>
+                  <a
+                    href="/TechAstra-2026-Brochure.pdf"
+                    download="TechAstra-2026-Brochure.pdf"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Card 2: Official Event Poster JPG */}
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                      HIGH-RES POSTER
+                    </span>
+                    <ImageIcon className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <h4 className="text-lg font-chakra font-black text-slate-900">Official Event Poster</h4>
+                </div>
+
+                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm aspect-[3/4] max-h-56 mx-auto">
+                  <img
+                    src="/TechAstra-2026-Poster.jpg"
+                    alt="TechAstra 2026 EduAI Hackathon Official Poster"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 pt-2">
+                  <a
+                    href="/TechAstra-2026-Poster.jpg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <Eye className="w-4 h-4 text-purple-600" />
+                    <span>View Poster</span>
+                  </a>
+                  <a
+                    href="/TechAstra-2026-Poster.jpg"
+                    download="TechAstra-2026-Poster.jpg"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 transition-all"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download</span>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      )}
 
     </section>
   );

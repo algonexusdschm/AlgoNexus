@@ -27,7 +27,7 @@ const DEFAULT_TEAM_MEMBERS = [
   {
     id: 'head-001',
     name: 'Club Data Decoder / Department of Data Science - Event Head',
-    email: 'algonexusdschm@gmail.com',
+    email: 'datadecoderschm@gmail.com',
     role: 'Event Head / Lead Organizer',
     passcode: 'head2026',
     isEventHead: true,
@@ -38,7 +38,7 @@ const DEFAULT_TEAM_MEMBERS = [
   {
     id: 'mem-001',
     name: 'Student & Faculty Coordinators',
-    email: 'algonexusdschm@gmail.com',
+    email: 'datadecoderschm@gmail.com',
     role: 'Registration & Verification Lead',
     passcode: 'reg2026',
     isEventHead: false,
@@ -49,7 +49,7 @@ const DEFAULT_TEAM_MEMBERS = [
   {
     id: 'mem-002',
     name: 'Finance & Accounts Desk',
-    email: 'algonexusdschm@gmail.com',
+    email: 'datadecoderschm@gmail.com',
     role: 'Finance & Bank Accounts Lead',
     passcode: 'finance2026',
     isEventHead: false,
@@ -1033,7 +1033,7 @@ export function EventProvider({ children }) {
         id: 'head-001',
         name: 'Department of Data Science - Event Head',
         role: 'Event Head / Lead Organizer',
-        email: 'algonexusdschm@gmail.com',
+        email: 'datadecoderschm@gmail.com',
         isEventHead: true,
         permissions: ['all']
       };

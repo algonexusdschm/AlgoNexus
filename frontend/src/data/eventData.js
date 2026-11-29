@@ -14,7 +14,7 @@ export const EVENT_DETAILS = {
   college: "Smt. Chandibai Himathmal Mansukhani College",
   department: "Department of Data Science",
   club: "Club Data Decoder",
-  email: "algonexusdschm@gmail.com",
+  email: "datadecoderschm@gmail.com",
   phone: "+91 9604449724",
   helpline: "+91 9604449724",
   organizers: "Club Data Decoder, Department of Data Science, Smt. Chandibai Himathmal Mansukhani College",
@@ -197,7 +197,7 @@ export const REGISTRATION_TIERS = [
     currency: "INR",
     type: "team",
     features: [
-      "Guaranteed Entry to 48-Hour Flagship Hackathon",
+      "Guaranteed Entry to 1 Day Flagship Hackathon",
       "Covers entire team of up to 4 members (Flat ₹1,000 / squad pass)",
       "Midnight Meals, Energy Drinks, Lunch & Snacks",
       "Direct 1-on-1 Mentorship from Leading AI & Data Science Industry Experts",
@@ -233,6 +233,6 @@ export const FAQ_LIST = [
   },
   {
     q: "Where is the venue and how do I contact the organizing committee?",
-    a: "TechAstra 2026 is hosted on-campus at Smt. Chandibai Himathmal Mansukhani College, organized by the Department of Data Science under Club Data Decoder. Under the leadership of Principal Dr. Manju Lalwani Pathak, Course Co-ordinator Dr. Shiji Johnson, and Teachers Ms. Razia Khan, Ms. Kalyani Patil, and Mr. Anshul Chimnani. Reach out via email at algonexusdschm@gmail.com or mobile at +91 9604449724."
+    a: "TechAstra 2026 is hosted on-campus at Smt. Chandibai Himathmal Mansukhani College, organized by the Department of Data Science under Club Data Decoder. Under the leadership of Principal Dr. Manju Lalwani Pathak, Course Co-ordinator Dr. Shiji Johnson, and Teachers Ms. Razia Khan, Ms. Kalyani Patil, and Mr. Anshul Chimnani. Reach out via email at datadecoderschm@gmail.com or mobile at +91 9604449724."
   }
 ];

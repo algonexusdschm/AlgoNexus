@@ -1138,7 +1138,7 @@ export default function RegistrationModal({
                     <span className="font-chakra font-bold text-xs text-slate-900">{selectedTier?.name || 'Hackathon Squad Pass (Team 2-4)'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                    Covers entire squad of 2 to 4 members • 48-Hour Hackathon
+                    Covers entire squad of 2 to 4 members • 1 Day Hackathon
                   </p>
                 </div>
                 <div className="text-right font-mono">

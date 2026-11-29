@@ -27,10 +27,10 @@ export default function Announcement({ onOpenRegister }) {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-chakra font-black tracking-tight text-slate-900 uppercase">
-            FLAGSHIP 48-HOUR HACKATHON
+            FLAGSHIP 1 DAY HACKATHON
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm font-mono max-w-xl mx-auto">
-            Two intense days of collaborative intelligence, software architecture, neural model deployment, and real-world educational problem-solving.
+            One intense day of collaborative intelligence, software architecture, neural model deployment, and real-world educational problem-solving.
           </p>
         </div>
 
@@ -110,7 +110,7 @@ export default function Announcement({ onOpenRegister }) {
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-slate-500">Format:</span>
-                  <span className="font-bold text-slate-900">48-Hour On-Campus Hackathon</span>
+                  <span className="font-bold text-slate-900">1 Day On-Campus Hackathon</span>
                 </div>
               </div>
             </div>
