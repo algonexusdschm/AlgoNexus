@@ -1120,6 +1120,53 @@ export default function RegistrationModal({
                 </div>
               )}
             </div>
+          ) : eventSettings?.registrationOpen === false ? (
+            /* ========================================================================= */
+            /* REGISTRATION PORTAL PAUSED / OPENING SOON VIEW                             */
+            /* ========================================================================= */
+            <div className="py-10 px-4 text-center space-y-6 max-w-lg mx-auto">
+              <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-md">
+                <Clock className="w-8 h-8 animate-pulse" />
+              </div>
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
+                  Portal Status: Opening Soon
+                </span>
+                <h4 className="text-2xl font-chakra font-black text-slate-900 uppercase">
+                  Registrations Opening Soon
+                </h4>
+                <p className="text-xs text-slate-600 font-mono leading-relaxed">
+                  The registration gateway is currently on hold while event logistics and official track schedules are being synchronized.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs font-mono text-slate-700">
+                <div className="font-bold text-slate-900 flex items-center gap-2">
+                  <Key className="w-4 h-4 text-blue-600" />
+                  <span>Already Registered?</span>
+                </div>
+                <p className="text-slate-600 text-[11px]">
+                  If your squad has already registered, you can still search, reprint, or download your verified digital pass anytime.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setModalMode('retrieve')}
+                  className="w-full mt-2 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Find & Download My Pass</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-chakra font-bold text-xs uppercase transition-all border border-slate-200 cursor-pointer"
+              >
+                Close Gateway
+              </button>
+            </div>
           ) : step === 1 ? (
             /* ========================================================================= */
             /* STEP 1: ATTENDEE & SQUAD DETAILS                                          */

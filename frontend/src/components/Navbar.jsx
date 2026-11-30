@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Menu, X, Ticket, LayoutDashboard, BrainCircuit, Globe2 } from 'lucide-react';
+import { useEvent } from '../context/EventContext';
 
 export default function Navbar({ onOpenRegister, onOpenAdmin }) {
+  const { eventSettings } = useEvent();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -56,10 +58,14 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
 
             <button
               onClick={() => onOpenRegister()}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white font-chakra font-bold text-xs flex items-center gap-2 shadow-md shadow-blue-500/25 hover:shadow-lg transition-all cursor-pointer"
+              className={`px-5 py-2.5 rounded-xl font-chakra font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer ${
+                eventSettings?.registrationOpen !== false
+                  ? 'bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white shadow-blue-500/25 hover:shadow-lg'
+                  : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-amber-500/10'
+              }`}
             >
               <Ticket className="w-4 h-4" />
-              <span>Register Now</span>
+              <span>{eventSettings?.registrationOpen !== false ? 'Register Now' : 'Opening Soon'}</span>
             </button>
           </div>
 
@@ -119,9 +125,13 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
                 setMobileMenuOpen(false);
                 onOpenRegister();
               }}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white font-chakra font-bold text-center"
+              className={`w-full py-3 rounded-xl font-chakra font-bold text-center transition-all ${
+                eventSettings?.registrationOpen !== false
+                  ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white'
+                  : 'bg-amber-100 text-amber-900 border border-amber-300'
+              }`}
             >
-              Register Now
+              {eventSettings?.registrationOpen !== false ? 'Register Now' : 'Opening Soon / Paused'}
             </button>
             <button
               onClick={() => {

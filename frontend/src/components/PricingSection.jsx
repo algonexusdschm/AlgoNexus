@@ -1,9 +1,9 @@
 import React from 'react';
-import { Check, ArrowRight, Star, Shield, Sparkles, BrainCircuit } from 'lucide-react';
+import { Check, ArrowRight, Star, Shield, Sparkles, BrainCircuit, Clock } from 'lucide-react';
 import { useEvent } from '../context/EventContext';
 
 export default function PricingSection({ onSelectTier }) {
-  const { pricingTiers } = useEvent();
+  const { pricingTiers, eventSettings } = useEvent();
 
   return (
     <section id="passes" className="py-24 relative bg-transparent border-t border-slate-200/80">
@@ -26,6 +26,16 @@ export default function PricingSection({ onSelectTier }) {
 
         {/* Centered Single Squad Pass Card */}
         <div className="max-w-xl mx-auto">
+          {eventSettings?.registrationOpen === false && (
+            <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-mono flex items-center gap-3 shadow-sm text-left">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <div>
+                <span className="font-bold uppercase tracking-wider block">Registrations Opening Soon / Currently Paused</span>
+                <span className="text-[11px] text-amber-700">Online registration portal is temporarily on hold. Squad passes will be unlocked shortly.</span>
+              </div>
+            </div>
+          )}
+
           {(pricingTiers || []).map((tier) => {
             if (!tier) return null;
             return (
@@ -84,10 +94,18 @@ export default function PricingSection({ onSelectTier }) {
                 <div className="pt-8">
                   <button
                     onClick={() => onSelectTier(tier)}
-                    className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-chakra font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-blue-500/30 transition-all cursor-pointer hover:scale-[1.02] active:scale-95"
+                    className={`w-full py-4 px-6 rounded-2xl font-chakra font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer hover:scale-[1.02] active:scale-95 ${
+                      eventSettings?.registrationOpen !== false
+                        ? 'bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-blue-500/30'
+                        : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-amber-500/10'
+                    }`}
                   >
-                    <span>REGISTER YOUR SQUAD NOW (₹{tier.price})</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{eventSettings?.registrationOpen !== false ? `REGISTER YOUR SQUAD NOW (₹${tier.price})` : 'REGISTRATIONS OPENING SOON'}</span>
+                    {eventSettings?.registrationOpen !== false ? (
+                      <ArrowRight className="w-4 h-4" />
+                    ) : (
+                      <Clock className="w-4 h-4 text-amber-700" />
+                    )}
                   </button>
                 </div>
               </div>

@@ -77,9 +77,13 @@ export default function Announcement({ onOpenRegister }) {
               <div className="pt-4 flex flex-wrap items-center gap-4">
                 <button
                   onClick={() => onOpenRegister()}
-                  className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-chakra font-bold text-xs uppercase tracking-wider shadow-lg shadow-blue-500/25 flex items-center gap-2 transition-all cursor-pointer"
+                  className={`px-8 py-3.5 rounded-2xl font-chakra font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all cursor-pointer ${
+                    eventSettings?.registrationOpen !== false
+                      ? 'bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-blue-500/25'
+                      : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-sm'
+                  }`}
                 >
-                  <span>Enlist Squad Now</span>
+                  <span>{eventSettings?.registrationOpen !== false ? 'Enlist Squad Now' : 'Registrations Opening Soon'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -107,6 +111,12 @@ export default function Announcement({ onOpenRegister }) {
                 <div className="flex justify-between py-2 border-b border-blue-100">
                   <span className="text-slate-500">Prize Pool:</span>
                   <span className="font-bold text-blue-700 text-sm">₹20,000 Total</span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-blue-100">
+                  <span className="text-slate-500">Dates:</span>
+                  <span className="font-bold text-slate-900 text-right">
+                    {eventSettings?.datesAnnounced ? (eventSettings?.dates || 'December 20, 2026') : 'To Be Announced Soon'}
+                  </span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-slate-500">Format:</span>

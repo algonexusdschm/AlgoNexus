@@ -37,7 +37,8 @@ export default function Hero({ onOpenRegister }) {
   }, [eventSettings.targetDate]);
 
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col justify-between items-center pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-transparent pointer-events-none w-full max-w-7xl mx-auto">
+    <>
+      <section id="hero" className="relative min-h-screen flex flex-col justify-between items-center pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-transparent pointer-events-none w-full max-w-7xl mx-auto">
       
       {/* Spacer to balance top margin */}
       <div className="h-2" />
@@ -67,6 +68,37 @@ export default function Hero({ onOpenRegister }) {
           </p>
         </div>
 
+        {/* Date & Countdown Status Pill */}
+        <div className="flex flex-col items-center gap-2 select-none">
+          {eventSettings?.datesAnnounced ? (
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2 sm:py-2.5 rounded-2xl bg-blue-50/90 border border-blue-200/90 text-blue-900 font-mono text-xs sm:text-sm shadow-sm">
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-blue-800">
+                <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>{eventSettings?.dates || 'December 20, 2026'}</span>
+              </span>
+              <span className="text-blue-300 hidden sm:inline">•</span>
+              <span className="flex items-center gap-1.5 font-semibold text-blue-700">
+                <Clock className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
+                <span>Countdown: {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s</span>
+              </span>
+            </div>
+          ) : (
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2 sm:py-2.5 rounded-2xl bg-amber-50/90 border border-amber-300/80 text-amber-900 font-mono text-xs sm:text-sm shadow-sm">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="font-bold uppercase tracking-wider">OFFICIAL DATES: TO BE ANNOUNCED SOON</span>
+              <span className="text-amber-300 hidden sm:inline">•</span>
+              <span className="text-amber-700 font-medium">Countdown Starts Upon Date Announcement</span>
+            </div>
+          )}
+
+          {eventSettings?.registrationOpen === false && (
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-mono font-bold shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
+              <span>REGISTRATIONS CURRENTLY PAUSED / OPENING SOON</span>
+            </div>
+          )}
+        </div>
+
         {/* Mission Tagline */}
         <p className="max-w-3xl mx-auto text-slate-600 text-xs sm:text-base md:text-lg leading-relaxed font-mono px-2">
           {EVENT_DETAILS.tagline}
@@ -76,9 +108,13 @@ export default function Hero({ onOpenRegister }) {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2 w-full max-w-md sm:max-w-none mx-auto">
           <button
             onClick={() => onOpenRegister()}
-            className="w-full sm:w-auto px-6 sm:px-12 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-chakra font-black tracking-wider text-xs sm:text-base shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-3 cursor-pointer"
+            className={`w-full sm:w-auto px-6 sm:px-12 py-3.5 sm:py-4 rounded-2xl font-chakra font-black tracking-wider text-xs sm:text-base shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer ${
+              eventSettings?.registrationOpen !== false
+                ? 'bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0'
+                : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-amber-500/10'
+            }`}
           >
-            <span>REGISTER FOR HACKATHON</span>
+            <span>{eventSettings?.registrationOpen !== false ? 'REGISTER FOR HACKATHON' : 'REGISTRATIONS OPENING SOON'}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
 
@@ -139,46 +175,51 @@ export default function Hero({ onOpenRegister }) {
         </div>
       </div>
 
-      {/* Official Brochure & Poster Viewer / Download Modal */}
+      </section>
+
+      {/* Official Brochure & Poster Viewer / Download Modal (Detached from #hero for seamless mobile touch & scrolling) */}
       {isMediaModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-3 sm:p-4 overflow-y-auto pointer-events-auto"
+          className="fixed inset-0 z-[9999] flex items-start sm:items-center justify-center bg-slate-950/75 backdrop-blur-md p-2.5 sm:p-4 overflow-y-auto"
           onClick={() => setIsMediaModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-6 text-slate-900"
+            className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-3 sm:my-6 text-slate-900 flex flex-col max-h-[92vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-amber-600" />
+            {/* Sticky Header with high-contrast, touch-friendly Close button */}
+            <div className="p-3.5 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 sticky top-0 z-20 shadow-xs">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
                 </div>
-                <div className="text-left">
-                  <h3 className="text-base font-chakra font-black text-slate-900 uppercase">
-                    TechAstra 2026 — Official Brochure & Poster
+                <div className="text-left min-w-0">
+                  <h3 className="text-xs sm:text-base font-chakra font-black text-slate-900 uppercase truncate">
+                    TechAstra 2026 — Official Media
                   </h3>
-                  <p className="text-[11px] text-slate-500 font-mono">
-                    1 Day EduAI Hackathon • Department of B.Sc. Data Science, Smt. CHM College
+                  <p className="text-[10px] sm:text-[11px] text-slate-500 font-mono truncate">
+                    1 Day EduAI Hackathon • Department of B.Sc. Data Science
                   </p>
                 </div>
               </div>
+
+              {/* Close Button: highly visible, touch-friendly min 44px */}
               <button
                 type="button"
                 onClick={() => setIsMediaModalOpen(false)}
-                className="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
-                title="Close"
+                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 text-slate-700 transition-all flex items-center gap-1.5 font-chakra font-bold text-xs uppercase cursor-pointer active:scale-95 shrink-0"
+                aria-label="Close modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
+                <span>Close</span>
               </button>
             </div>
 
             {/* Body: Two Cards (Brochure PDF & Event Poster JPG) */}
-            <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[80vh] overflow-y-auto text-left">
+            <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 overflow-y-auto text-left flex-1">
               
               {/* Card 1: Official Brochure PDF */}
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
@@ -186,7 +227,7 @@ export default function Hero({ onOpenRegister }) {
                     </span>
                     <FileText className="w-5 h-5 text-blue-600" />
                   </div>
-                  <h4 className="text-lg font-chakra font-black text-slate-900">Official Event Brochure</h4>
+                  <h4 className="text-base sm:text-lg font-chakra font-black text-slate-900">Official Event Brochure</h4>
                   <p className="text-xs text-slate-600 font-mono leading-relaxed">
                     Complete hackathon guide including eligibility, EduAI tracks, stages & timelines, judging criteria, rules, and contact information.
                   </p>
@@ -205,7 +246,7 @@ export default function Hero({ onOpenRegister }) {
                     href="/TechAstra-2026-Brochure.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all text-center"
                   >
                     <Eye className="w-4 h-4 text-blue-600" />
                     <span>View PDF</span>
@@ -213,7 +254,7 @@ export default function Hero({ onOpenRegister }) {
                   <a
                     href="/TechAstra-2026-Brochure.pdf"
                     download="TechAstra-2026-Brochure.pdf"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 transition-all text-center"
                   >
                     <Download className="w-4 h-4" />
                     <span>Download</span>
@@ -222,7 +263,7 @@ export default function Hero({ onOpenRegister }) {
               </div>
 
               {/* Card 2: Official Event Poster JPG */}
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
@@ -230,7 +271,7 @@ export default function Hero({ onOpenRegister }) {
                     </span>
                     <ImageIcon className="w-5 h-5 text-purple-600" />
                   </div>
-                  <h4 className="text-lg font-chakra font-black text-slate-900">Official Event Poster</h4>
+                  <h4 className="text-base sm:text-lg font-chakra font-black text-slate-900">Official Event Poster</h4>
                 </div>
 
                 <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm aspect-[3/4] max-h-56 mx-auto">
@@ -246,7 +287,7 @@ export default function Hero({ onOpenRegister }) {
                     href="/TechAstra-2026-Poster.jpg"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all text-center"
                   >
                     <Eye className="w-4 h-4 text-purple-600" />
                     <span>View Poster</span>
@@ -254,7 +295,7 @@ export default function Hero({ onOpenRegister }) {
                   <a
                     href="/TechAstra-2026-Poster.jpg"
                     download="TechAstra-2026-Poster.jpg"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 transition-all"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 transition-all text-center"
                   >
                     <Download className="w-4 h-4" />
                     <span>Download</span>
@@ -263,10 +304,24 @@ export default function Hero({ onOpenRegister }) {
               </div>
 
             </div>
+
+            {/* Dedicated Bottom Cancel/Dismiss Bar for Mobile touch */}
+            <div className="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 shrink-0 flex items-center justify-between gap-3">
+              <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
+                Smt. CHM College • TechAstra 2026
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMediaModalOpen(false)}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
+              >
+                <X className="w-4 h-4" />
+                <span>Dismiss & Return to Website</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
-
-    </section>
+    </>
   );
 }

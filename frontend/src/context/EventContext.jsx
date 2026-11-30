@@ -84,7 +84,13 @@ export function EventProvider({ children }) {
         const safePrize = (parsed.prizePool && !parsed.prizePool.includes('2.5') && !parsed.prizePool.includes('2,50,000') && !parsed.prizePool.includes('1,00,000'))
           ? parsed.prizePool
           : '₹20,000';
-        return { ...EVENT_DETAILS, ...parsed, prizePool: safePrize };
+        return {
+          ...EVENT_DETAILS,
+          ...parsed,
+          prizePool: safePrize,
+          registrationOpen: parsed.registrationOpen !== undefined ? parsed.registrationOpen : true,
+          datesAnnounced: parsed.datesAnnounced !== undefined ? parsed.datesAnnounced : false
+        };
       }
       return EVENT_DETAILS;
     } catch {
@@ -275,6 +281,22 @@ export function EventProvider({ children }) {
         }
 
         const isAnnounced = Boolean(data.dates && !data.dates.toLowerCase().includes('soon') && !data.dates.toLowerCase().includes('tba'));
+        let parsedDatesAnnounced = isAnnounced;
+        let parsedRegOpen = true;
+
+        // Parse :::datesAnnounced::: from tagline
+        if (parsedTagline.includes(':::datesAnnounced:::')) {
+          const dParts = parsedTagline.split(':::datesAnnounced:::');
+          parsedTagline = dParts[0];
+          parsedDatesAnnounced = dParts[1] === 'true';
+        }
+
+        // Parse :::regOpen::: from tagline
+        if (parsedTagline.includes(':::regOpen:::')) {
+          const rParts = parsedTagline.split(':::regOpen:::');
+          parsedTagline = rParts[0];
+          parsedRegOpen = rParts[1] !== 'false';
+        }
 
         setEventSettings(prev => {
           const mapped = {
@@ -283,7 +305,8 @@ export function EventProvider({ children }) {
             tagline: parsedTagline,
             edition: parsedEdition,
             dates: (data.dates !== null && data.dates !== undefined && data.dates !== '') ? data.dates : prev.dates,
-            datesAnnounced: isAnnounced,
+            datesAnnounced: parsedDatesAnnounced,
+            registrationOpen: parsedRegOpen,
             targetDate: (data.target_date !== null && data.target_date !== undefined) ? data.target_date : prev.targetDate,
             venue: (data.venue !== null && data.venue !== undefined && data.venue !== '') ? data.venue : prev.venue,
             prizePool: (data.prize_pool !== null && data.prize_pool !== undefined && data.prize_pool !== '' && !String(data.prize_pool).includes('2.5') && !String(data.prize_pool).includes('2,50,000') && !String(data.prize_pool).includes('1,00,000')) ? data.prize_pool : '₹20,000'
@@ -503,6 +526,16 @@ export function EventProvider({ children }) {
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+    const handleStorageChange = (e) => {
+      if (e.key === STORAGE_KEYS.SETTINGS && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          setEventSettings(prev => ({ ...prev, ...parsed }));
+        } catch (err) {}
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+
     // Periodic background sync every 12 seconds
     const intervalId = setInterval(handleReSync, 12000);
 
@@ -518,6 +551,7 @@ export function EventProvider({ children }) {
       }
       window.removeEventListener('focus', handleReSync);
       window.removeEventListener('online', handleReSync);
+      window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       clearInterval(intervalId);
     };
@@ -612,9 +646,9 @@ export function EventProvider({ children }) {
       });
     }
 
-    // Sync to Supabase Cloud with edition and pass prices encoded in tagline
+    // Sync to Supabase Cloud with edition, pass prices, regOpen and datesAnnounced encoded in tagline
     try {
-      const payloadTagline = `${updated.tagline || ''}:::edition:::${updated.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}`;
+      const payloadTagline = `${updated.tagline || ''}:::edition:::${updated.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${updated.registrationOpen !== false}:::datesAnnounced:::${Boolean(updated.datesAnnounced)}`;
       await supabase.from('event_settings').upsert({
         id: 1,
         name: updated.name,
@@ -652,7 +686,7 @@ export function EventProvider({ children }) {
         });
       }
 
-      const payloadTagline = `${eventSettings.tagline || ''}:::edition:::${eventSettings.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}`;
+      const payloadTagline = `${eventSettings.tagline || ''}:::edition:::${eventSettings.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${eventSettings.registrationOpen !== false}:::datesAnnounced:::${Boolean(eventSettings.datesAnnounced)}`;
       await supabase.from('event_settings').upsert({
         id: 1,
         name: eventSettings.name,

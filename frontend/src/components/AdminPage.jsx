@@ -1025,15 +1025,20 @@ export default function AdminPage({ onBackToWebsite }) {
                   {/* Trigger Button */}
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const nextStatus = !eventForm.datesAnnounced;
-                      setEventForm(prev => ({
-                        ...prev,
+                      const nextDates = nextStatus ? (eventForm.dates === 'To Be Announced Soon' ? 'December 20, 2026' : eventForm.dates) : 'To Be Announced Soon';
+                      const updated = {
+                        ...eventForm,
                         datesAnnounced: nextStatus,
-                        dates: nextStatus ? (prev.dates === 'To Be Announced Soon' ? 'December 20 and 21' : prev.dates) : 'To Be Announced Soon'
-                      }));
+                        dates: nextDates
+                      };
+                      setEventForm(updated);
+                      await updateEventSettings(updated);
+                      setSaveSuccessMsg(nextStatus ? '🚀 Official dates announced! Live countdown is now active on the public website.' : '⚡ Switched to "Dates To Be Announced Soon" on the public website.');
+                      setTimeout(() => setSaveSuccessMsg(''), 4500);
                     }}
-                    className={`px-5 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-all shadow-sm shrink-0 ${
+                    className={`px-5 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-all shadow-sm shrink-0 cursor-pointer ${
                       eventForm.datesAnnounced
                         ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
                         : 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
@@ -1063,13 +1068,18 @@ export default function AdminPage({ onBackToWebsite }) {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setEventForm(prev => ({
-                        ...prev,
-                        registrationOpen: prev.registrationOpen === false ? true : false
-                      }));
+                    onClick={async () => {
+                      const nextRegOpen = eventForm.registrationOpen === false ? true : false;
+                      const updated = {
+                        ...eventForm,
+                        registrationOpen: nextRegOpen
+                      };
+                      setEventForm(updated);
+                      await updateEventSettings(updated);
+                      setSaveSuccessMsg(nextRegOpen ? '⚡ Registration portal is now LIVE and accepting student registrations!' : '🔒 Registrations PAUSED! Website and payment modal now show "Opening Soon".');
+                      setTimeout(() => setSaveSuccessMsg(''), 4500);
                     }}
-                    className={`px-5 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-all shadow-sm shrink-0 ${
+                    className={`px-5 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-all shadow-sm shrink-0 cursor-pointer ${
                       eventForm.registrationOpen !== false
                         ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
                         : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
