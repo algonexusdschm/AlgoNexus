@@ -20,7 +20,7 @@ export default function PricingSection({ onSelectTier }) {
             HACKATHON SQUAD PASS
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm font-mono max-w-xl mx-auto">
-            One pass covers your entire team of 2 to 4 members. Direct settlement via College UPI QR & GPay with zero gateway fees.
+            One pass covers your entire team of 2 to 3 members. Direct settlement via College UPI QR & GPay with zero gateway fees.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function PricingSection({ onSelectTier }) {
                 {/* Popular / Flagship Badge */}
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 text-white text-[10px] font-chakra font-black tracking-widest uppercase rounded-full shadow-md flex items-center gap-1.5 whitespace-nowrap">
                   <Star className="w-3 h-3 fill-current text-yellow-300" />
-                  <span>ALL-INCLUSIVE TEAM PASS (2 TO 4 MEMBERS)</span>
+                  <span>ALL-INCLUSIVE TEAM PASS (2 TO 3 MEMBERS)</span>
                 </div>
 
                 <div>
@@ -55,19 +55,21 @@ export default function PricingSection({ onSelectTier }) {
 
                   <div className="mt-4 flex items-baseline gap-2 font-mono">
                     <span className="text-5xl font-chakra font-black text-blue-600">₹{tier.price}</span>
-                    <span className="text-xs text-slate-500 font-semibold">/ team pass (covers 2-4 members)</span>
+                    <span className="text-xs text-slate-500 font-semibold">/ team pass (covers 2-3 members)</span>
                   </div>
 
                   <p className="text-xs text-slate-600 font-mono mt-2 pb-4 border-b border-slate-100">
-                    Just ₹250 to ₹500 per member. Flat ₹1,00,000 Prize Pool • Flat ₹1,000 for your entire squad!
+                    Just ₹333 to ₹500 per member. ₹20,000 Prize Pool • Flat ₹1,000 for your entire squad!
                   </p>
 
                   {/* Features List */}
                   <ul className="mt-6 space-y-3.5 text-xs font-mono text-slate-700">
                     {(tier.features || []).map((feat, idx) => {
                       const cleanFeat = String(feat || '')
-                        .replace(/₹?2\.5\s*[Ll]\+?/g, '₹1,00,000')
-                        .replace(/₹?2,50,000\+?/g, '₹1,00,000');
+                        .replace(/₹?2\.5\s*[Ll]\+?/g, '₹20,000')
+                        .replace(/₹?2,50,000\+?/g, '₹20,000')
+                        .replace(/₹?1,00,000\+?/g, '₹20,000')
+                        .replace(/up to 4 members/gi, '2 to 3 members');
                       return (
                         <li key={idx} className="flex items-start gap-2.5">
                           <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />

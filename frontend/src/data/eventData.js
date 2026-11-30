@@ -18,65 +18,12 @@ export const EVENT_DETAILS = {
   phone: "+91 9604449724",
   helpline: "+91 9604449724",
   organizers: "Club Data Decoder, Department of Data Science, Smt. Chandibai Himathmal Mansukhani College",
-  prizePool: "₹1,00,000",
+  prizePool: "₹20,000",
   participantsExpected: "300+ Innovators & Hackers",
-  collegesExpected: "80+ Universities Across India",
-  
-  // College & Department Leadership
-  principal: {
-    title: "Principal",
-    name: "Dr. Manju Lalwani Pathak",
-    college: "Smt. Chandibai Himathmal Mansukhani College"
-  },
-  coordinator: {
-    title: "Course Co-ordinator",
-    name: "Dr. Shiji Johnson",
-    role: "Course Co-ordinator, Department of Data Science"
-  },
-  teachers: [
-    { name: "Ms. Razia Khan", role: "Assistant Professor, Department of Data Science" },
-    { name: "Ms. Kalyani Patil", role: "Assistant Professor, Department of Data Science" },
-    { name: "Mr. Anshul Chimnani", role: "Assistant Professor, Department of Data Science" }
-  ]
+  collegesExpected: "80+ Universities Across India"
 };
 
-export const FACULTY_COMMITTEE = [
-  {
-    role: "Principal",
-    name: "Dr. Manju Lalwani Pathak",
-    dept: "Smt. CHM College",
-    badge: "Principal",
-    accent: "amber"
-  },
-  {
-    role: "Course Co-ordinator",
-    name: "Dr. Shiji Johnson",
-    dept: "Department of Data Science",
-    badge: "Course Co-ordinator",
-    accent: "blue"
-  },
-  {
-    role: "Teacher",
-    name: "Ms. Razia Khan",
-    dept: "Department of Data Science",
-    badge: "Teacher",
-    accent: "indigo"
-  },
-  {
-    role: "Teacher",
-    name: "Ms. Kalyani Patil",
-    dept: "Department of Data Science",
-    badge: "Teacher",
-    accent: "sky"
-  },
-  {
-    role: "Teacher",
-    name: "Mr. Anshul Chimnani",
-    dept: "Department of Data Science",
-    badge: "Teacher",
-    accent: "purple"
-  }
-];
+export const FACULTY_COMMITTEE = [];
 
 export const PAST_YEAR_GALLERY = [
   {
@@ -191,17 +138,17 @@ export const EVENT_TRACKS = [
 export const REGISTRATION_TIERS = [
   {
     id: "hackathon-squad",
-    name: "Hackathon Squad Pass (Team 2-4)",
+    name: "Hackathon Squad Pass (Team 2-3)",
     badge: "Flagship Squad Pass",
     price: 1000,
     currency: "INR",
     type: "team",
     features: [
       "Guaranteed Entry to 1 Day Flagship Hackathon",
-      "Covers entire team of up to 4 members (Flat ₹1,000 / squad pass)",
+      "Covers entire team of 2 to 3 members (Flat ₹1,000 / squad pass)",
       "Midnight Meals, Energy Drinks, Lunch & Snacks",
       "Direct 1-on-1 Mentorship from Leading AI & Data Science Industry Experts",
-      "Eligible for ₹1,00,000 Grand Cash Prize Pool & Awards",
+      "Eligible for ₹20,000 Grand Cash Prize Pool & Awards",
       "High-Speed Campus Wi-Fi & AI Developer Sandbox Access",
       "Official Verified Participation Certificates & Swag Kits"
     ],
@@ -217,7 +164,7 @@ export const FAQ_LIST = [
   },
   {
     q: "Can I participate individually in the hackathon?",
-    a: "The Flagship Hackathon allows teams of 2 to 4 members. You can either register with your squad or join our team formation mixer on Day 1. Solo innovators can also participate in individual tracks and tech keynotes!"
+    a: "The Flagship Hackathon allows teams of 2 to 3 members. You can either register with your squad or join our team formation mixer on Day 1. Solo innovators can also participate in individual tracks and tech keynotes!"
   },
   {
     q: "What tools and models are permitted in the AI in EduTech hackathon?",
@@ -233,6 +180,6 @@ export const FAQ_LIST = [
   },
   {
     q: "Where is the venue and how do I contact the organizing committee?",
-    a: "TechAstra 2026 is hosted on-campus at Smt. Chandibai Himathmal Mansukhani College, organized by the Department of Data Science under Club Data Decoder. Under the leadership of Principal Dr. Manju Lalwani Pathak, Course Co-ordinator Dr. Shiji Johnson, and Teachers Ms. Razia Khan, Ms. Kalyani Patil, and Mr. Anshul Chimnani. Reach out via email at datadecoderschm@gmail.com or mobile at +91 9604449724."
+    a: "TechAstra 2026 is hosted on-campus at Smt. Chandibai Himathmal Mansukhani College, organized by the Department of Data Science under Club Data Decoder. Reach out via email at datadecoderschm@gmail.com or mobile at +91 9604449724."
   }
 ];

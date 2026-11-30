@@ -8,7 +8,7 @@ const HACKATHON_STEPS = [
   {
     step: '01',
     title: 'INNOVATOR ENROLLMENT',
-    desc: 'Form an innovator squad (2 to 4 members) and register for the flagship 1 Day AI in EduTech hackathon challenge.',
+    desc: 'Form an innovator squad (2 to 3 members) and register for the flagship 1 Day AI in EduTech hackathon challenge.',
     accent: 'blue'
   },
   {

@@ -96,8 +96,7 @@ export default function RegistrationModal({
     track: EVENT_TRACKS[0]?.name || 'AI & Neural Frontiers',
     teamName: '',
     member2: '',
-    member3: '',
-    member4: ''
+    member3: ''
   });
 
   // Save active checkout session to localStorage (with draft ticket ID)
@@ -337,7 +336,7 @@ export default function RegistrationModal({
 
       const trimmedMember2 = formData.member2.trim();
       if (!trimmedMember2 || trimmedMember2.length < 2) {
-        return 'Squad pass covers 2-4 members. Please enter Member 2\'s full name.';
+        return 'Squad pass covers 2-3 members. Please enter Member 2\'s full name.';
       }
 
       if (trimmedMember2.toLowerCase() === trimmedName.toLowerCase()) {
@@ -536,8 +535,7 @@ export default function RegistrationModal({
       const teamMembers = selectedTier.type === 'team' ? [
         { role: 'Team Lead', name: formData.fullName.trim(), email: formData.email.trim(), phone: formData.phone.trim() },
         ...(formData.member2.trim() ? [{ role: 'Member 2', name: formData.member2.trim() }] : []),
-        ...(formData.member3.trim() ? [{ role: 'Member 3', name: formData.member3.trim() }] : []),
-        ...(formData.member4.trim() ? [{ role: 'Member 4', name: formData.member4.trim() }] : [])
+        ...(formData.member3.trim() ? [{ role: 'Member 3', name: formData.member3.trim() }] : [])
       ] : [];
 
       const payload = {
@@ -1135,10 +1133,10 @@ export default function RegistrationModal({
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
                       {selectedTier?.badge || 'Flagship Pass'}
                     </span>
-                    <span className="font-chakra font-bold text-xs text-slate-900">{selectedTier?.name || 'Hackathon Squad Pass (Team 2-4)'}</span>
+                    <span className="font-chakra font-bold text-xs text-slate-900">{selectedTier?.name || 'Hackathon Squad Pass (Team 2-3)'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                    Covers entire squad of 2 to 4 members • 1 Day Hackathon
+                    Covers entire squad of 2 to 3 members • 1 Day Hackathon
                   </p>
                 </div>
                 <div className="text-right font-mono">
@@ -1216,7 +1214,7 @@ export default function RegistrationModal({
               <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-3">
                   <div className="flex items-center gap-2 text-indigo-900 text-xs font-bold uppercase tracking-wider">
                     <Users className="w-4 h-4 text-indigo-600" />
-                    <span>Hackathon Squad Details (Team 2 to 4)</span>
+                    <span>Hackathon Squad Details (Team 2 to 3)</span>
                   </div>
 
                   <div>
@@ -1233,7 +1231,7 @@ export default function RegistrationModal({
 
                   <div className="space-y-2">
                     <label className="block text-[11px] font-semibold text-slate-600">Teammate Names (Lead is {formData.fullName || 'You'}):</label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <input
                           type="text"
@@ -1251,16 +1249,6 @@ export default function RegistrationModal({
                           value={formData.member3}
                           onChange={handleChange}
                           placeholder="Member 3 (Optional)"
-                          className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          name="member4"
-                          value={formData.member4}
-                          onChange={handleChange}
-                          placeholder="Member 4 (Optional)"
                           className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-indigo-500"
                         />
                       </div>

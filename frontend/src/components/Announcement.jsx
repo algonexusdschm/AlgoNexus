@@ -44,7 +44,7 @@ export default function Announcement({ onOpenRegister }) {
                 <span className="px-3.5 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-bold uppercase rounded-full">
                   NATIONAL EDITION
                 </span>
-                <span className="text-xs text-slate-500 font-mono">₹1,00,000 Total Flagship Cash Pool</span>
+                <span className="text-xs text-slate-500 font-mono">₹20,000 Total Flagship Cash Pool</span>
               </div>
 
               <h3 className="text-2xl sm:text-4xl font-chakra font-black text-slate-900 leading-tight">
@@ -102,11 +102,11 @@ export default function Announcement({ onOpenRegister }) {
                 </div>
                 <div className="flex justify-between py-2 border-b border-blue-100">
                   <span className="text-slate-500">Squad Size:</span>
-                  <span className="font-bold text-slate-900">1 to 4 Members</span>
+                  <span className="font-bold text-slate-900">2 to 3 Members</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-blue-100">
                   <span className="text-slate-500">Prize Pool:</span>
-                  <span className="font-bold text-blue-700 text-sm">₹1,00,000 Total</span>
+                  <span className="font-bold text-blue-700 text-sm">₹20,000 Total</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-slate-500">Format:</span>

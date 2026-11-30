@@ -84,7 +84,7 @@ export default function AdminPage({ onBackToWebsite }) {
     registrationOpen: eventSettings.registrationOpen ?? true,
     targetDate: eventSettings.targetDate || '2026-10-16T09:00:00+05:30',
     venue: eventSettings.venue || 'Auditorium & Tech Hub, Main Campus',
-    prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000')) ? eventSettings.prizePool : '₹1,00,000',
+    prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('1,00,000')) ? eventSettings.prizePool : '₹20,000',
     edition: eventSettings.edition || '4th National Edition'
   });
 
@@ -124,7 +124,7 @@ export default function AdminPage({ onBackToWebsite }) {
         registrationOpen: eventSettings.registrationOpen ?? true,
         targetDate: eventSettings.targetDate || '2026-10-16T09:00:00+05:30',
         venue: eventSettings.venue || 'Auditorium & Tech Hub, Main Campus',
-        prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000')) ? eventSettings.prizePool : '₹1,00,000',
+        prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('1,00,000')) ? eventSettings.prizePool : '₹20,000',
         edition: eventSettings.edition || '4th National Edition'
       }));
     }
@@ -1181,7 +1181,7 @@ export default function AdminPage({ onBackToWebsite }) {
                 </span>
                 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Hackathon Squad Pass Fee (₹) [Flat Team of 2-4 Members]</label>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Hackathon Squad Pass Fee (₹) [Flat Team of 2-3 Members]</label>
                   <input
                     type="number"
                     value={pricesForm.squad}
@@ -1189,7 +1189,7 @@ export default function AdminPage({ onBackToWebsite }) {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono font-bold text-sm focus:border-blue-500"
                   />
                   <p className="text-[11px] text-slate-500 font-mono mt-1.5">
-                    Single registration charge covering the entire squad (2 to 4 members).
+                    Single registration charge covering the entire squad (2 to 3 members).
                   </p>
                 </div>
               </div>
