@@ -8,7 +8,7 @@ export const EVENT_DETAILS = {
   dates: "To Be Announced Soon",
   datesAnnounced: false,
   registrationOpen: true,
-  targetDate: "2026-10-16T09:00:00+05:30",
+  targetDate: "2026-12-20T08:00:00+05:30",
   venue: "Smt. Chandibai Himathmal Mansukhani College",
   location: "Smt. Chandibai Himathmal Mansukhani College, Ulhasnagar, Maharashtra",
   college: "Smt. Chandibai Himathmal Mansukhani College",

@@ -652,7 +652,7 @@ export function EventProvider({ children }) {
         name: updated.name,
         tagline: payloadTagline,
         dates: updated.dates,
-        target_date: updated.datesAnnounced ? (updated.targetDate || '') : '',
+        target_date: updated.datesAnnounced ? (updated.targetDate || '2026-12-20T08:00:00+05:30') : '',
         venue: updated.venue,
         prize_pool: updated.prizePool,
         updated_at: new Date().toISOString()
@@ -691,7 +691,7 @@ export function EventProvider({ children }) {
         name: eventSettings.name,
         tagline: payloadTagline,
         dates: eventSettings.dates,
-        target_date: eventSettings.datesAnnounced ? (eventSettings.targetDate || '') : '',
+        target_date: eventSettings.datesAnnounced ? (eventSettings.targetDate || '2026-12-20T08:00:00+05:30') : '',
         venue: eventSettings.venue,
         prize_pool: eventSettings.prizePool,
         updated_at: new Date().toISOString()

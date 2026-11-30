@@ -17,17 +17,22 @@ export default function Hero({ onOpenRegister }) {
 
   useEffect(() => {
     const calculateTime = () => {
-      const target = eventSettings.targetDate || '2026-10-16T09:00:00+05:30';
-      const difference = +new Date(target) - +new Date();
+      let targetStr = eventSettings.targetDate;
+      // Default to official event date: December 20, 2026 08:00 AM IST if missing or past placeholder
+      if (!targetStr || isNaN(new Date(targetStr).getTime()) || new Date(targetStr).getTime() < new Date('2026-11-01').getTime()) {
+        targetStr = '2026-12-20T08:00:00+05:30';
+      }
+
+      const difference = +new Date(targetStr) - Date.now();
       if (difference > 0) {
         setTimeLeft({
           days: Math.floor(difference / (1000 * 60 * 60 * 24)),
           hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
+          minutes: Math.floor((difference / (1000 * 60)) % 60),
           seconds: Math.floor((difference / 1000) % 60)
         });
       } else {
-        setTimeLeft({ days: 16, hours: 8, minutes: 22, seconds: 45 });
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
       }
     };
 
@@ -79,7 +84,7 @@ export default function Hero({ onOpenRegister }) {
               <span className="text-blue-300 hidden sm:inline">•</span>
               <span className="flex items-center gap-1.5 font-semibold text-blue-700">
                 <Clock className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
-                <span>Countdown: {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s</span>
+                <span>Countdown: {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {String(timeLeft.seconds).padStart(2, '0')}s</span>
               </span>
             </div>
           ) : (
