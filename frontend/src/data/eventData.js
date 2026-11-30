@@ -175,8 +175,8 @@ export const FAQ_LIST = [
     a: "Payments are processed directly via official UPI (Google Pay, PhonePe, Paytm, BHIM, QR code). Upon submitting your 12-digit UTR/transaction reference, your official entry ticket and unique QR pass are generated instantly."
   },
   {
-    q: "Will accommodation and food be provided?",
-    a: "Yes! All registered participants receive complimentary meals, refreshments, and snacks during hackathon hours. Outstation accommodation guidance can be requested post-registration."
+    q: "Will food and refreshments be provided?",
+    a: "Yes! All registered participants receive complimentary meals, refreshments, and snacks during hackathon hours."
   },
   {
     q: "Where is the venue and how do I contact the organizing committee?",
