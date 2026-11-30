@@ -144,8 +144,8 @@ export default function Hero({ onOpenRegister }) {
       </div>
 
       {/* Bottom Pillars Grid: Anchoring the Laptop Screen */}
-      <div className="relative z-10 w-full max-w-5xl lg:max-w-6xl mx-auto pt-8 pointer-events-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+      <div className="relative z-10 w-full max-w-3xl mx-auto pt-8 pointer-events-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
           
           <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-md flex items-center gap-4 hover:shadow-lg transition-all">
             <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
@@ -154,16 +154,6 @@ export default function Hero({ onOpenRegister }) {
             <div>
               <div className="text-sm font-chakra font-black text-slate-900">{EVENT_DETAILS.prizePool} Cash Pool</div>
               <div className="text-xs text-slate-500 font-mono">Grand Cash Prizes & Trophies</div>
-            </div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-md flex items-center gap-4 hover:shadow-lg transition-all">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600 shrink-0">
-              <Users className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-sm font-chakra font-black text-slate-900">300+ Innovators</div>
-              <div className="text-xs text-slate-500 font-mono">80+ Universities Across India</div>
             </div>
           </div>
 

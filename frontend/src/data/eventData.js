@@ -18,9 +18,7 @@ export const EVENT_DETAILS = {
   phone: "+91 9604449724",
   helpline: "+91 9604449724",
   organizers: "Club Data Decoder, Department of Data Science, Smt. Chandibai Himathmal Mansukhani College",
-  prizePool: "₹20,000",
-  participantsExpected: "300+ Innovators & Hackers",
-  collegesExpected: "80+ Universities Across India"
+  prizePool: "₹20,000"
 };
 
 export const FACULTY_COMMITTEE = [];
