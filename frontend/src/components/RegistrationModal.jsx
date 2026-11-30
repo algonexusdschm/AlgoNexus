@@ -1131,13 +1131,13 @@ export default function RegistrationModal({
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
-                  Portal Status: Opening Soon
+                  Portal Status: Registration Will Start Soon
                 </span>
                 <h4 className="text-2xl font-chakra font-black text-slate-900 uppercase">
-                  Registrations Opening Soon
+                  Registration Will Start Soon
                 </h4>
                 <p className="text-xs text-slate-600 font-mono leading-relaxed">
-                  The registration gateway is currently on hold while event logistics and official track schedules are being synchronized.
+                  The registration gateway is currently paused. Registrations will start soon! Stay tuned for official track announcements.
                 </p>
               </div>
 

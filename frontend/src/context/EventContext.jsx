@@ -257,46 +257,43 @@ export function EventProvider({ children }) {
         .maybeSingle();
 
       if (data && !error) {
-        let rawTagline = data.tagline || '';
+        const rawTagline = data.tagline || '';
         let parsedTagline = rawTagline;
         let parsedEdition = '4th National Edition';
         let parsedPrices = null;
+        let parsedRegOpen = true;
+        let parsedDatesAnnounced = Boolean(data.dates && !data.dates.toLowerCase().includes('soon') && !data.dates.toLowerCase().includes('tba'));
 
-        // Parse :::prices::: from tagline
-        if (parsedTagline.includes(':::prices:::')) {
-          const priceParts = parsedTagline.split(':::prices:::');
-          parsedTagline = priceParts[0];
+        // 1. Extract regOpen via regex
+        const regMatch = rawTagline.match(/:::regOpen:::(true|false)/i);
+        if (regMatch) {
+          parsedRegOpen = regMatch[1].toLowerCase() === 'true';
+        }
+
+        // 2. Extract datesAnnounced via regex
+        const datesMatch = rawTagline.match(/:::datesAnnounced:::(true|false)/i);
+        if (datesMatch) {
+          parsedDatesAnnounced = datesMatch[1].toLowerCase() === 'true';
+        }
+
+        // 3. Extract edition via regex
+        const editionMatch = rawTagline.match(/:::edition:::([^:]+)/);
+        if (editionMatch) {
+          parsedEdition = editionMatch[1] || '4th National Edition';
+        }
+
+        // 4. Extract prices via regex
+        const pricesMatch = rawTagline.match(/:::prices:::(\{.*?\})/);
+        if (pricesMatch) {
           try {
-            parsedPrices = JSON.parse(priceParts[1]);
+            parsedPrices = JSON.parse(pricesMatch[1]);
           } catch (e) {
             console.warn('Could not parse cloud prices JSON:', e);
           }
         }
 
-        // Parse :::edition::: from tagline
-        if (parsedTagline.includes(':::edition:::')) {
-          const parts = parsedTagline.split(':::edition:::');
-          parsedTagline = parts[0];
-          parsedEdition = parts[1] || '4th National Edition';
-        }
-
-        const isAnnounced = Boolean(data.dates && !data.dates.toLowerCase().includes('soon') && !data.dates.toLowerCase().includes('tba'));
-        let parsedDatesAnnounced = isAnnounced;
-        let parsedRegOpen = true;
-
-        // Parse :::datesAnnounced::: from tagline
-        if (parsedTagline.includes(':::datesAnnounced:::')) {
-          const dParts = parsedTagline.split(':::datesAnnounced:::');
-          parsedTagline = dParts[0];
-          parsedDatesAnnounced = dParts[1] === 'true';
-        }
-
-        // Parse :::regOpen::: from tagline
-        if (parsedTagline.includes(':::regOpen:::')) {
-          const rParts = parsedTagline.split(':::regOpen:::');
-          parsedTagline = rParts[0];
-          parsedRegOpen = rParts[1] !== 'false';
-        }
+        // 5. Clean cleanTagline (everything before first :::)
+        parsedTagline = rawTagline.split(':::')[0] || rawTagline;
 
         setEventSettings(prev => {
           const mapped = {
@@ -648,7 +645,8 @@ export function EventProvider({ children }) {
 
     // Sync to Supabase Cloud with edition, pass prices, regOpen and datesAnnounced encoded in tagline
     try {
-      const payloadTagline = `${updated.tagline || ''}:::edition:::${updated.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${updated.registrationOpen !== false}:::datesAnnounced:::${Boolean(updated.datesAnnounced)}`;
+      const cleanTagline = (updated.tagline || '').split(':::')[0];
+      const payloadTagline = `${cleanTagline}:::edition:::${updated.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${updated.registrationOpen !== false}:::datesAnnounced:::${Boolean(updated.datesAnnounced)}`;
       await supabase.from('event_settings').upsert({
         id: 1,
         name: updated.name,
@@ -686,7 +684,8 @@ export function EventProvider({ children }) {
         });
       }
 
-      const payloadTagline = `${eventSettings.tagline || ''}:::edition:::${eventSettings.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${eventSettings.registrationOpen !== false}:::datesAnnounced:::${Boolean(eventSettings.datesAnnounced)}`;
+      const cleanTagline = (eventSettings.tagline || '').split(':::')[0];
+      const payloadTagline = `${cleanTagline}:::edition:::${eventSettings.edition || '4th National Edition'}:::prices:::${JSON.stringify(priceMap)}:::regOpen:::${eventSettings.registrationOpen !== false}:::datesAnnounced:::${Boolean(eventSettings.datesAnnounced)}`;
       await supabase.from('event_settings').upsert({
         id: 1,
         name: eventSettings.name,

@@ -83,7 +83,7 @@ export default function Announcement({ onOpenRegister }) {
                       : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-sm'
                   }`}
                 >
-                  <span>{eventSettings?.registrationOpen !== false ? 'Enlist Squad Now' : 'Registrations Opening Soon'}</span>
+                  <span>{eventSettings?.registrationOpen !== false ? 'Enlist Squad Now' : 'Registration Will Start Soon'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

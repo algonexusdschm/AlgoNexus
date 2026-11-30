@@ -1056,13 +1056,13 @@ export default function AdminPage({ onBackToWebsite }) {
                     <div className="flex items-center gap-2">
                       <span className={`w-3 h-3 rounded-full ${eventForm.registrationOpen !== false ? 'bg-emerald-600 animate-pulse' : 'bg-amber-500 animate-pulse'}`} />
                       <span className="text-sm font-bold text-slate-900 font-mono uppercase tracking-wider">
-                        {eventForm.registrationOpen !== false ? 'Registration Portal: LIVE & ACCEPTING REGISTRATIONS' : 'Registration Portal: "OPENING SOON" BLURRED'}
+                        {eventForm.registrationOpen !== false ? 'Registration Portal: LIVE & ACCEPTING REGISTRATIONS' : 'Registration Portal: "REGISTRATION WILL START SOON" (PAUSED)'}
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 mt-1">
                       {eventForm.registrationOpen !== false
                         ? 'Students can select passes, fill details, pay via UPI, and receive verified holographic passes immediately.'
-                        : 'Payment modal displays the blurred "Registration Opening Soon" card.'}
+                        : 'Public website and gateway show "Registration Will Start Soon". New registrations are paused.'}
                     </p>
                   </div>
 
@@ -1076,7 +1076,7 @@ export default function AdminPage({ onBackToWebsite }) {
                       };
                       setEventForm(updated);
                       await updateEventSettings(updated);
-                      setSaveSuccessMsg(nextRegOpen ? '⚡ Registration portal is now LIVE and accepting student registrations!' : '🔒 Registrations PAUSED! Website and payment modal now show "Opening Soon".');
+                      setSaveSuccessMsg(nextRegOpen ? '⚡ Registration portal is now LIVE and accepting registrations!' : '🔒 Registrations PAUSED! Website and gateway now show "Registration Will Start Soon".');
                       setTimeout(() => setSaveSuccessMsg(''), 4500);
                     }}
                     className={`px-5 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-all shadow-sm shrink-0 cursor-pointer ${
@@ -1085,7 +1085,7 @@ export default function AdminPage({ onBackToWebsite }) {
                         : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
                     }`}
                   >
-                    <span>{eventForm.registrationOpen !== false ? '🔒 Pause & Show "Opening Soon"' : '⚡ Open Registrations Live'}</span>
+                    <span>{eventForm.registrationOpen !== false ? '🔒 Pause (Show "Registration Will Start Soon")' : '⚡ Open Registrations Live'}</span>
                   </button>
                 </div>
               </div>

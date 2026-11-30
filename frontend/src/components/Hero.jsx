@@ -94,7 +94,7 @@ export default function Hero({ onOpenRegister }) {
           {eventSettings?.registrationOpen === false && (
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-mono font-bold shadow-sm">
               <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
-              <span>REGISTRATIONS CURRENTLY PAUSED / OPENING SOON</span>
+              <span>REGISTRATION WILL START SOON</span>
             </div>
           )}
         </div>
@@ -114,7 +114,7 @@ export default function Hero({ onOpenRegister }) {
                 : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-amber-500/10'
             }`}
           >
-            <span>{eventSettings?.registrationOpen !== false ? 'REGISTER FOR HACKATHON' : 'REGISTRATIONS OPENING SOON'}</span>
+            <span>{eventSettings?.registrationOpen !== false ? 'REGISTER FOR HACKATHON' : 'REGISTRATION WILL START SOON'}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
 

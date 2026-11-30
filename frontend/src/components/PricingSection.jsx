@@ -30,8 +30,8 @@ export default function PricingSection({ onSelectTier }) {
             <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-mono flex items-center gap-3 shadow-sm text-left">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
               <div>
-                <span className="font-bold uppercase tracking-wider block">Registrations Opening Soon / Currently Paused</span>
-                <span className="text-[11px] text-amber-700">Online registration portal is temporarily on hold. Squad passes will be unlocked shortly.</span>
+                <span className="font-bold uppercase tracking-wider block">Registration Will Start Soon</span>
+                <span className="text-[11px] text-amber-700">Online registration portal is currently paused. Registrations will start soon!</span>
               </div>
             </div>
           )}
@@ -100,7 +100,7 @@ export default function PricingSection({ onSelectTier }) {
                         : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-amber-500/10'
                     }`}
                   >
-                    <span>{eventSettings?.registrationOpen !== false ? `REGISTER YOUR SQUAD NOW (₹${tier.price})` : 'REGISTRATIONS OPENING SOON'}</span>
+                    <span>{eventSettings?.registrationOpen !== false ? `REGISTER YOUR SQUAD NOW (₹${tier.price})` : 'REGISTRATION WILL START SOON'}</span>
                     {eventSettings?.registrationOpen !== false ? (
                       <ArrowRight className="w-4 h-4" />
                     ) : (

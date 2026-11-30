@@ -65,7 +65,7 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
               }`}
             >
               <Ticket className="w-4 h-4" />
-              <span>{eventSettings?.registrationOpen !== false ? 'Register Now' : 'Opening Soon'}</span>
+              <span>{eventSettings?.registrationOpen !== false ? 'Register Now' : 'Registration Will Start Soon'}</span>
             </button>
           </div>
 
@@ -131,7 +131,7 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
                   : 'bg-amber-100 text-amber-900 border border-amber-300'
               }`}
             >
-              {eventSettings?.registrationOpen !== false ? 'Register Now' : 'Opening Soon / Paused'}
+              {eventSettings?.registrationOpen !== false ? 'Register Now' : 'Registration Will Start Soon'}
             </button>
             <button
               onClick={() => {
