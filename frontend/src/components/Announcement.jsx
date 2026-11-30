@@ -58,7 +58,7 @@ export default function Announcement({ onOpenRegister }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono text-slate-700">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span>Complimentary Meals & Midnight Refreshments</span>
+                  <span>Complimentary Meals & Refreshments</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />

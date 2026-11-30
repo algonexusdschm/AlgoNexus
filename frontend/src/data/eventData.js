@@ -146,7 +146,7 @@ export const REGISTRATION_TIERS = [
     features: [
       "Guaranteed Entry to 1 Day Flagship Hackathon",
       "Covers entire team of 2 to 3 members (Flat ₹1,000 / squad pass)",
-      "Midnight Meals, Energy Drinks, Lunch & Snacks",
+      "Breakfast, Lunch, Snacks, Tea & Energy Drinks",
       "Direct 1-on-1 Mentorship from Leading AI & Data Science Industry Experts",
       "Eligible for ₹20,000 Grand Cash Prize Pool & Awards",
       "High-Speed Campus Wi-Fi & AI Developer Sandbox Access",
@@ -176,7 +176,7 @@ export const FAQ_LIST = [
   },
   {
     q: "Will accommodation and food be provided?",
-    a: "Yes! All registered participants receive complimentary meals, refreshments, and midnight snacks during hackathon hours. Outstation accommodation guidance can be requested post-registration."
+    a: "Yes! All registered participants receive complimentary meals, refreshments, and snacks during hackathon hours. Outstation accommodation guidance can be requested post-registration."
   },
   {
     q: "Where is the venue and how do I contact the organizing committee?",

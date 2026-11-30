@@ -79,7 +79,9 @@ export default function PricingSection({ onSelectTier }) {
                         .replace(/₹?2\.5\s*[Ll]\+?/g, '₹20,000')
                         .replace(/₹?2,50,000\+?/g, '₹20,000')
                         .replace(/₹?1,00,000\+?/g, '₹20,000')
-                        .replace(/up to 4 members/gi, '2 to 3 members');
+                        .replace(/up to 4 members/gi, '2 to 3 members')
+                        .replace(/midnight meals,?\s*/gi, '')
+                        .replace(/midnight/gi, '');
                       return (
                         <li key={idx} className="flex items-start gap-2.5">
                           <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
