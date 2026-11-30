@@ -941,7 +941,7 @@ export default function RegistrationModal({
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase">Team Squad:</span>
-                    <span className="font-bold text-blue-600">{submittedTicket.attendee?.teamName || 'Solo / Squad'}</span>
+                    <span className="font-bold text-blue-600">{submittedTicket.attendee?.teamName || 'Squad Team'}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase">Pass Delivery Email:</span>

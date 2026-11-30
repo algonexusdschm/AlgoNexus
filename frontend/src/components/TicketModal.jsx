@@ -226,7 +226,7 @@ Helpline: +91 9604449724`;
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs font-mono mb-4 space-y-2">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">TEAM SQUAD</span>
-                <span className="font-bold text-blue-700 text-xs">{ticket.attendee?.teamName || 'Solo / Squad'}</span>
+                <span className="font-bold text-blue-700 text-xs">{ticket.attendee?.teamName || 'Squad Team'}</span>
               </div>
               <div className="space-y-1.5 pt-0.5">
                 <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">TEAM MEMBERS:</span>

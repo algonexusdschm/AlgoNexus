@@ -164,7 +164,7 @@ export const FAQ_LIST = [
   },
   {
     q: "Can I participate individually in the hackathon?",
-    a: "The Flagship Hackathon allows teams of 2 to 3 members. You can either register with your squad or join our team formation mixer on Day 1. Solo innovators can also participate in individual tracks and tech keynotes!"
+    a: "No, individual or solo participation is not allowed. It is strictly compulsory to register and participate as a team of 2 to 3 members from the same college."
   },
   {
     q: "What tools and models are permitted in the AI in EduTech hackathon?",
