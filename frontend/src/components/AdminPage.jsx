@@ -93,6 +93,9 @@ export default function AdminPage({ onBackToWebsite }) {
     squad: pricingTiers.find(t => t.id === 'hackathon-squad')?.price || 1000
   });
 
+  // Registrations Sub-Section Tab ('round1' | 'round2')
+  const [regSectionTab, setRegSectionTab] = useState('round1');
+
   // Round 1 Meeting Scheduler Modal State
   const [meetingModalReg, setMeetingModalReg] = useState(null);
   const [meetingDate, setMeetingDate] = useState('Tomorrow');
@@ -1376,32 +1379,193 @@ export default function AdminPage({ onBackToWebsite }) {
               </button>
             </div>
 
+            {/* Section-wise Switcher: Round 1 (Free Screening) vs Round 2 (Final Payment) */}
+            <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 border border-slate-200 rounded-2xl w-fit">
+              <button
+                type="button"
+                onClick={() => setRegSectionTab('round1')}
+                className={`px-4 py-2 rounded-xl text-xs font-chakra font-bold uppercase transition-all cursor-pointer flex items-center gap-2 ${
+                  regSectionTab === 'round1'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Round 1: Free Screening</span>
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${regSectionTab === 'round1' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                  {filteredRegistrations.filter(r => r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-')).length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRegSectionTab('round2')}
+                className={`px-4 py-2 rounded-xl text-xs font-chakra font-bold uppercase transition-all cursor-pointer flex items-center gap-2 ${
+                  regSectionTab === 'round2'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Round 2: Final Payment</span>
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${regSectionTab === 'round2' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                  {filteredRegistrations.filter(r => !(r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-'))).length}
+                </span>
+              </button>
+            </div>
+
             {/* Registrations Table */}
             <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-mono border-b border-slate-200">
-                    <tr>
-                      <th className="p-3.5">Unique Pass No</th>
-                      <th className="p-3.5">Attendee (Name, Email & Mobile)</th>
-                      <th className="p-3.5">College & Track</th>
-                      <th className="p-3.5">Pass & Method</th>
-                      <th className="p-3.5">Payment / UTR</th>
-                      <th className="p-3.5">Receipt</th>
-                      <th className="p-3.5">Payment Status</th>
-                      <th className="p-3.5">Gate Status</th>
-                      <th className="p-3.5">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredRegistrations.length === 0 ? (
+                {regSectionTab === 'round1' ? (
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-emerald-50/70 text-emerald-900 uppercase tracking-wider font-mono border-b border-emerald-200">
                       <tr>
-                        <td colSpan="9" className="p-8 text-center text-slate-400">
-                          No registrations found. New registrations from the website will appear here live!
-                        </td>
+                        <th className="p-3.5">Round 1 ID</th>
+                        <th className="p-3.5">Team Lead & Squad</th>
+                        <th className="p-3.5">College</th>
+                        <th className="p-3.5">EduAI Topic & GitHub</th>
+                        <th className="p-3.5">Screening Status</th>
+                        <th className="p-3.5">Actions (Meeting & Confirm)</th>
                       </tr>
-                    ) : (
-                      filteredRegistrations.map((reg) => (
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredRegistrations.filter(r => r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-')).length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center text-slate-400">
+                            No Round 1 screening submissions found yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredRegistrations
+                          .filter(r => r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-'))
+                          .map((reg) => {
+                            const isConfirmed = reg.paymentStatus === 'ROUND1_CONFIRMED' || reg.paymentStatus === 'PAID' || reg.bankName === 'STATUS:ROUND1_CONFIRMED';
+                            const cleanPhone = String(reg.attendee?.phone || '').replace(/[^0-9]/g, '');
+                            const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                            const confirmMsg = `Hello *${reg.attendee?.fullName || 'Participant'}* (Team: *${reg.attendee?.teamName || 'Squad'}*),\n\nCongratulations! 🎉 Your team has been *CONFIRMED / SHORTLISTED* in Round 1 of *TechAstra 2026 — EduAI Hackathon*!\n\n✅ *Round 1 ID:* ${reg.ticketId}\n📌 *Topic:* ${reg.attendee?.track || 'EduAI'}\n\nYou can now proceed to *Round 2 (Final Payment)* on our website using your Round 1 ID (${reg.ticketId}) or registered phone/email.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
+
+                            return (
+                              <tr key={reg.ticketId} className="hover:bg-slate-50/70 transition-colors">
+                                <td className="p-3.5 font-mono font-bold text-emerald-700">{reg.ticketId}</td>
+                                <td className="p-3.5">
+                                  <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                                    <span>{reg.attendee?.fullName || 'N/A'}</span>
+                                    {reg.attendee?.teamName && (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono">
+                                        {reg.attendee.teamName}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 font-mono">{reg.attendee?.email}</div>
+                                  <div className="text-[11px] text-slate-600 font-mono">{reg.attendee?.phone}</div>
+                                </td>
+                                <td className="p-3.5 text-xs text-slate-700">{reg.attendee?.college || 'N/A'}</td>
+                                <td className="p-3.5 space-y-1 max-w-xs">
+                                  <div className="font-semibold text-slate-900 text-xs">{reg.attendee?.track || 'N/A'}</div>
+                                  {reg.attendee?.github && (
+                                    <a
+                                      href={reg.attendee.github}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[11px] font-mono text-blue-600 hover:underline block truncate"
+                                    >
+                                      {reg.attendee.github}
+                                    </a>
+                                  )}
+                                </td>
+                                <td className="p-3.5">
+                                  {isConfirmed ? (
+                                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200 inline-flex items-center gap-1">
+                                      <CheckCircle2 className="w-3 h-3" />
+                                      <span>Confirmed for Round 2</span>
+                                    </span>
+                                  ) : (
+                                    <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 inline-flex items-center gap-1">
+                                      <AlertCircle className="w-3 h-3" />
+                                      <span>Pending Screening</span>
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="p-3.5">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setMeetingModalReg(reg);
+                                        setMeetingCopied(false);
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
+                                    >
+                                      <Calendar className="w-3 h-3" />
+                                      <span>Schedule Meeting</span>
+                                    </button>
+
+                                    {!isConfirmed && (
+                                      <button
+                                        type="button"
+                                        onClick={async () => {
+                                          try {
+                                            await supabase
+                                              .from('registrations')
+                                              .update({ bank_name: 'STATUS:ROUND1_CONFIRMED' })
+                                              .eq('ticket_id', reg.ticketId);
+                                            setSaveSuccessMsg(`✅ ${reg.attendee?.teamName || reg.ticketId} confirmed for Round 2!`);
+                                            setTimeout(() => setSaveSuccessMsg(''), 4000);
+                                          } catch (err) {
+                                            console.warn('Round 1 confirm error:', err);
+                                          }
+                                        }}
+                                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
+                                      >
+                                        <Check className="w-3 h-3" />
+                                        <span>Confirm Round 1</span>
+                                      </button>
+                                    )}
+
+                                    {waPhone && (
+                                      <a
+                                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(confirmMsg)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm"
+                                        title="Send Round 1 Confirmation Update on WhatsApp"
+                                      >
+                                        <MessageSquare className="w-3 h-3" />
+                                        <span>Send Confirmation Update</span>
+                                      </a>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                      )}
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-mono border-b border-slate-200">
+                      <tr>
+                        <th className="p-3.5">Unique Pass No</th>
+                        <th className="p-3.5">Attendee (Name, Email & Mobile)</th>
+                        <th className="p-3.5">College & Track</th>
+                        <th className="p-3.5">Pass & Method</th>
+                        <th className="p-3.5">Payment / UTR</th>
+                        <th className="p-3.5">Receipt</th>
+                        <th className="p-3.5">Payment Status</th>
+                        <th className="p-3.5">Gate Status</th>
+                        <th className="p-3.5">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredRegistrations.filter(r => !(r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-'))).length === 0 ? (
+                        <tr>
+                          <td colSpan="9" className="p-8 text-center text-slate-400">
+                            No Round 2 payment registrations found yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredRegistrations
+                          .filter(r => !(r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-')))
+                          .map((reg) => (
                         <tr key={reg.ticketId} className="hover:bg-slate-50/70 transition-colors">
                           <td className="p-3.5 font-mono font-bold text-blue-600">{reg.ticketId}</td>
                           <td className="p-3.5">
@@ -1556,6 +1720,7 @@ export default function AdminPage({ onBackToWebsite }) {
                     )}
                   </tbody>
                 </table>
+                )}
               </div>
             </div>
 

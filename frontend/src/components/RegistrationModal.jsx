@@ -45,6 +45,12 @@ export default function RegistrationModal({
   const [round1Success, setRound1Success] = useState(null);
   const [round1Submitting, setRound1Submitting] = useState(false);
 
+  // Round 2 Gate: Only Round 1 Confirmed Teams can fill Round 2
+  const [round1VerifiedRecord, setRound1VerifiedRecord] = useState(null);
+  const [round1LookupInput, setRound1LookupInput] = useState('');
+  const [round1LookupLoading, setRound1LookupLoading] = useState(false);
+  const [round1LookupError, setRound1LookupError] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState('');
   const [verifyingSuccess, setVerifyingSuccess] = useState(false);
@@ -789,6 +795,97 @@ export default function RegistrationModal({
     }
   };
 
+  // Verify Round 1 Confirmation before allowing Round 2 registration
+  const handleVerifyRound1ForRound2 = async (e) => {
+    e.preventDefault();
+    const q = round1LookupInput.trim().toLowerCase();
+    if (!q) {
+      setRound1LookupError('Please enter your Round 1 ID (e.g. R1-XXXX), registered email, or phone number.');
+      return;
+    }
+
+    setRound1LookupLoading(true);
+    setRound1LookupError('');
+
+    try {
+      const cleanDigits = q.replace(/[^0-9]/g, '');
+      let match = registrations.find(r => {
+        const isR1 = r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-');
+        if (!isR1) return false;
+        const rPhone = (r.attendee?.phone || '').replace(/[^0-9]/g, '');
+        const rEmail = (r.attendee?.email || '').toLowerCase();
+        const rId = (r.ticketId || '').toLowerCase();
+        return rId === q || rEmail === q || (cleanDigits.length >= 10 && rPhone.includes(cleanDigits));
+      });
+
+      if (!match) {
+        const { data } = await supabase
+          .from('registrations')
+          .select('*')
+          .or(`ticket_id.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`)
+          .limit(5);
+
+        if (data && data.length > 0) {
+          const r1Row = data.find(row => row.payment_method === 'ROUND1_FREE' || String(row.ticket_id || '').startsWith('R1-'));
+          if (r1Row) {
+            match = {
+              ticketId: r1Row.ticket_id,
+              paymentStatus: r1Row.bank_name?.startsWith('STATUS:') ? r1Row.bank_name.replace('STATUS:', '') : (r1Row.payment_status || ''),
+              bankName: r1Row.bank_name,
+              attendee: {
+                fullName: r1Row.full_name,
+                email: r1Row.email,
+                phone: r1Row.phone,
+                college: r1Row.college,
+                teamName: r1Row.team_name,
+                teamMembers: r1Row.team_members || []
+              }
+            };
+          }
+        }
+      }
+
+      if (!match) {
+        setRound1LookupError('No Round 1 registration found with this ID, email, or phone. Please submit Round 1 first.');
+        setRound1LookupLoading(false);
+        return;
+      }
+
+      const isConfirmed =
+        match.paymentStatus === 'ROUND1_CONFIRMED' ||
+        match.bankName === 'STATUS:ROUND1_CONFIRMED' ||
+        match.paymentStatus === 'PAID';
+
+      if (!isConfirmed) {
+        setRound1LookupError('Your Round 1 submission is still pending screening confirmation. Only teams confirmed by organizers in Round 1 can proceed to Round 2.');
+        setRound1LookupLoading(false);
+        return;
+      }
+
+      // Confirmed! Auto-fill Step 1 details
+      const members = Array.isArray(match.attendee?.teamMembers) ? match.attendee.teamMembers : [];
+      const m2 = members.find(m => m.role === 'Member 2')?.name || '';
+      const m3 = members.find(m => m.role === 'Member 3')?.name || '';
+
+      setFormData(prev => ({
+        ...prev,
+        fullName: match.attendee?.fullName || prev.fullName,
+        email: match.attendee?.email || prev.email,
+        phone: match.attendee?.phone || prev.phone,
+        college: match.attendee?.college || prev.college,
+        teamName: match.attendee?.teamName || prev.teamName,
+        member2: m2 || prev.member2,
+        member3: m3 || prev.member3
+      }));
+      setRound1VerifiedRecord(match);
+      setRound1LookupError('');
+    } catch (err) {
+      setRound1LookupError('Unable to verify Round 1 status right now. Please try again.');
+    } finally {
+      setRound1LookupLoading(false);
+    }
+  };
+
   // Handle Search for Existing Ticket (Retrieve Pass Safety Net)
   const handleSearchTicket = async (e) => {
     e.preventDefault();
@@ -1502,6 +1599,67 @@ export default function RegistrationModal({
               >
                 Close Gateway
               </button>
+            </div>
+          ) : !round1VerifiedRecord && step === 1 ? (
+            /* ========================================================================= */
+            /* ROUND 2 GATE: ONLY ROUND 1 CONFIRMED TEAMS CAN PROCEED                    */
+            /* ========================================================================= */
+            <div className="py-6 px-2 space-y-5 max-w-lg mx-auto">
+              <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-1.5">
+                <div className="flex items-center gap-2 text-blue-900 font-chakra font-bold text-sm uppercase">
+                  <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
+                  <span>Round 2 Eligibility Verification</span>
+                </div>
+                <p className="text-xs text-slate-600 font-mono leading-relaxed">
+                  Only teams <strong>confirmed in Round 1</strong> by the organizers can fill the Round 2 form and pay the ₹1,000 squad pass fee.
+                </p>
+              </div>
+
+              <form onSubmit={handleVerifyRound1ForRound2} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 font-mono mb-1">
+                    Enter Confirmed Round 1 ID / Email / Phone:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={round1LookupInput}
+                      onChange={(e) => {
+                        setRound1LookupInput(e.target.value);
+                        if (round1LookupError) setRound1LookupError('');
+                      }}
+                      placeholder="e.g. R1-DQ4R3 or 9820012345"
+                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono text-sm focus:outline-none focus:bg-white focus:border-blue-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={round1LookupLoading}
+                      className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-chakra font-bold text-xs uppercase flex items-center gap-2 disabled:opacity-50 transition-all shadow-md cursor-pointer"
+                    >
+                      {round1LookupLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                      <span>Verify</span>
+                    </button>
+                  </div>
+                </div>
+
+                {round1LookupError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-mono flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                    <span>{round1LookupError}</span>
+                  </div>
+                )}
+              </form>
+
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                <span>Haven't submitted Round 1 yet?</span>
+                <button
+                  type="button"
+                  onClick={() => setModalMode('round1')}
+                  className="text-emerald-700 font-bold hover:underline cursor-pointer"
+                >
+                  Go to Round 1 (Free) →
+                </button>
+              </div>
             </div>
           ) : step === 1 ? (
             /* ========================================================================= */
