@@ -24,9 +24,26 @@ export default function RegistrationModal({
   const { eventSettings, paymentSettings, pricingTiers, registrations, addRegistration } = useEvent();
   const [selectedTier, setSelectedTier] = useState(initialTier || pricingTiers[0]);
   
-  // Navigation Modes: 'register' = Book Pass flow, 'retrieve' = Lookup Pass by phone/UTR
-  const [modalMode, setModalMode] = useState('register');
+  // Navigation Modes: 'round1' = Free Screening, 'register' = Round 2 Payment flow, 'retrieve' = Lookup Pass
+  const [modalMode, setModalMode] = useState('round1');
   const [step, setStep] = useState(1); // 1: Attendee Info, 2: UPI Payment
+
+  // Round 1 Free Screening State
+  const [round1Data, setRound1Data] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    college: '',
+    teamName: '',
+    member2: '',
+    member3: '',
+    topic: '',
+    githubLead: '',
+    githubMember2: '',
+    githubMember3: ''
+  });
+  const [round1Success, setRound1Success] = useState(null);
+  const [round1Submitting, setRound1Submitting] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState('');
@@ -679,6 +696,99 @@ export default function RegistrationModal({
   };
 
 
+  // Handle Round 1 Free Screening Submission
+  const handleRound1Submit = async (e) => {
+    e.preventDefault();
+    const { fullName, email, phone, college, teamName, member2, member3, topic, githubLead, githubMember2, githubMember3 } = round1Data;
+
+    if (!fullName.trim() || fullName.trim().length < 2) {
+      setErrorMessage('Please enter Team Lead full name (minimum 2 characters).');
+      return;
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage('Please enter a valid email address.');
+      return;
+    }
+    const cleanPhone = phone.replace(/[\s\-\+\(\)]/g, '');
+    if (!cleanPhone || cleanPhone.length < 10 || !/^\d{10,13}$/.test(cleanPhone)) {
+      setErrorMessage('Please enter a valid 10-digit WhatsApp / mobile number.');
+      return;
+    }
+    if (!college.trim() || college.trim().length < 3) {
+      setErrorMessage('Please enter your college or institution name.');
+      return;
+    }
+    if (!teamName.trim() || teamName.trim().length < 2) {
+      setErrorMessage('Please enter your team / squad name.');
+      return;
+    }
+    if (!member2.trim() || member2.trim().length < 2) {
+      setErrorMessage('Team of 2 to 3 members is compulsory. Please enter Member 2 full name.');
+      return;
+    }
+    if (!topic.trim() || topic.trim().length < 3) {
+      setErrorMessage('Please enter your EduAI Hackathon topic / problem statement.');
+      return;
+    }
+    if (!githubLead.trim() || !githubLead.toLowerCase().includes('github.com')) {
+      setErrorMessage('Please provide a valid GitHub profile or repository URL (github.com/...).');
+      return;
+    }
+
+    setRound1Submitting(true);
+    setErrorMessage('');
+
+    try {
+      const refId = `R1-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+      const teamMembers = [
+        { role: 'Team Lead', name: fullName.trim(), email: email.trim(), phone: phone.trim(), github: githubLead.trim() },
+        { role: 'Member 2', name: member2.trim(), ...(githubMember2.trim() ? { github: githubMember2.trim() } : {}) },
+        ...(member3.trim() ? [{ role: 'Member 3', name: member3.trim(), ...(githubMember3.trim() ? { github: githubMember3.trim() } : {}) }] : [])
+      ];
+
+      const round1Ticket = {
+        ticketId: refId,
+        orderId: `ORD-${refId}`,
+        paymentId: refId,
+        paymentStatus: 'ROUND1_SUBMITTED',
+        paymentMethod: 'ROUND1_FREE',
+        utrNumber: refId,
+        paymentScreenshot: '',
+        bankName: 'STATUS:ROUND1_SUBMITTED',
+        verifiedAt: null,
+        submittedAt: new Date().toISOString(),
+        amountPaid: 0,
+        passType: 'Round 1 - Free Screening',
+        attendee: {
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          college: college.trim(),
+          track: topic.trim(),
+          github: githubLead.trim(),
+          teamName: teamName.trim(),
+          teamMembers,
+          amount: 0,
+          passType: 'Round 1 - Free Screening'
+        },
+        checkedIn: false
+      };
+
+      await addRegistration(round1Ticket);
+      setRound1Success({
+        ticketId: refId,
+        teamName: teamName.trim(),
+        fullName: fullName.trim(),
+        topic: topic.trim(),
+        githubLead: githubLead.trim()
+      });
+    } catch (err) {
+      setErrorMessage('Could not submit Round 1 registration. Please try again.');
+    } finally {
+      setRound1Submitting(false);
+    }
+  };
+
   // Handle Search for Existing Ticket (Retrieve Pass Safety Net)
   const handleSearchTicket = async (e) => {
     e.preventDefault();
@@ -783,20 +893,34 @@ export default function RegistrationModal({
 
           <div className="flex items-center gap-2">
             {/* Mode Switcher Pills */}
-            <div className="flex items-center p-1 bg-slate-200/70 rounded-xl text-[11px] font-mono">
+            <div className="flex items-center p-1 bg-slate-200/70 rounded-xl text-[10px] sm:text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => {
+                  setModalMode('round1');
+                  setErrorMessage('');
+                }}
+                className={`px-2 sm:px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                  modalMode === 'round1'
+                    ? 'bg-white text-emerald-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Round 1 (Free)
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setModalMode('register');
                   setErrorMessage('');
                 }}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                   modalMode === 'register'
                     ? 'bg-white text-blue-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Book Pass
+                Round 2 (Pay)
               </button>
               <button
                 type="button"
@@ -804,14 +928,14 @@ export default function RegistrationModal({
                   setModalMode('retrieve');
                   setErrorMessage('');
                 }}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer ${
                   modalMode === 'retrieve'
                     ? 'bg-white text-blue-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Search className="w-3 h-3" />
-                <span>Find Pass</span>
+                <span className="hidden sm:inline">Find Pass</span>
               </button>
             </div>
 
@@ -1012,6 +1136,218 @@ export default function RegistrationModal({
                 </button>
               </div>
             </div>
+          ) : modalMode === 'round1' ? (
+            round1Success ? (
+              /* ========================================================================= */
+              /* ROUND 1 CONFIRMATION MESSAGE                                              */
+              /* ========================================================================= */
+              <div className="py-8 px-4 text-center space-y-5 max-w-lg mx-auto">
+                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-md">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-mono font-bold uppercase tracking-wider">
+                    Round 1 Reference: {round1Success.ticketId}
+                  </span>
+                  <h4 className="text-2xl font-chakra font-black text-slate-900 uppercase">
+                    Response Collected Successfully!
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-600 font-mono leading-relaxed">
+                    Your response is collected successfully and our team will contact you soon for the Round 1 screening / telephonic interview.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs font-mono">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Team Name:</span>
+                    <span className="font-bold text-slate-900">{round1Success.teamName}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Team Lead:</span>
+                    <span className="font-bold text-slate-900">{round1Success.fullName}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500 shrink-0">EduAI Topic:</span>
+                    <span className="font-bold text-blue-700 text-right">{round1Success.topic}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500 shrink-0">GitHub Repo/ID:</span>
+                    <span className="font-bold text-slate-800 truncate">{round1Success.githubLead}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRound1Success(null);
+                    onClose();
+                  }}
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-chakra font-bold text-xs uppercase shadow-lg shadow-emerald-500/20 hover:brightness-105 transition-all cursor-pointer"
+                >
+                  Done & Close Gateway
+                </button>
+              </div>
+            ) : (
+              /* ========================================================================= */
+              /* ROUND 1 FREE SCREENING FORM (TOPIC + GITHUB PROFILES)                     */
+              /* ========================================================================= */
+              <form onSubmit={handleRound1Submit} className="space-y-4">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/90 border border-emerald-200/90 flex items-center justify-between shadow-sm">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        ROUND 1 • SCREENING
+                      </span>
+                      <span className="font-chakra font-bold text-xs text-slate-900">Free Idea & GitHub Submission</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                      Submit your EduAI topic & GitHub profiles • Shortlisted teams pay ₹1,000 in Round 2
+                    </p>
+                  </div>
+                  <div className="text-right font-mono">
+                    <span className="text-[10px] text-slate-400 block font-chakra font-semibold uppercase">ROUND 1 FEE</span>
+                    <span className="text-xl font-chakra font-black text-emerald-600">FREE</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Team Lead Name *</label>
+                    <input
+                      type="text"
+                      value={round1Data.fullName}
+                      onChange={(e) => setRound1Data({ ...round1Data, fullName: e.target.value })}
+                      placeholder="e.g. Alex Sharma"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Lead Email Address *</label>
+                    <input
+                      type="email"
+                      value={round1Data.email}
+                      onChange={(e) => setRound1Data({ ...round1Data, email: e.target.value })}
+                      placeholder="name@college.edu"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Mobile No. *</label>
+                    <input
+                      type="tel"
+                      value={round1Data.phone}
+                      onChange={(e) => setRound1Data({ ...round1Data, phone: e.target.value })}
+                      placeholder="e.g. 9820012345"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">College / University *</label>
+                    <input
+                      type="text"
+                      value={round1Data.college}
+                      onChange={(e) => setRound1Data({ ...round1Data, college: e.target.value })}
+                      placeholder="e.g. Smt. CHM College"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Squad & Teammates (Compulsory 2 to 3 Members)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={round1Data.teamName}
+                      onChange={(e) => setRound1Data({ ...round1Data, teamName: e.target.value })}
+                      placeholder="Team Name *"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-emerald-500"
+                    />
+                    <input
+                      type="text"
+                      value={round1Data.member2}
+                      onChange={(e) => setRound1Data({ ...round1Data, member2: e.target.value })}
+                      placeholder="Member 2 Name *"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-emerald-500"
+                    />
+                    <input
+                      type="text"
+                      value={round1Data.member3}
+                      onChange={(e) => setRound1Data({ ...round1Data, member3: e.target.value })}
+                      placeholder="Member 3 (Optional)"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    EduAI Topic & GitHub Profiles
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">EduAI Problem Statement / Topic *</label>
+                    <input
+                      type="text"
+                      value={round1Data.topic}
+                      onChange={(e) => setRound1Data({ ...round1Data, topic: e.target.value })}
+                      placeholder="e.g. Personalized AI Study Buddy using RAG"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Lead GitHub Profile / Repo URL *</label>
+                    <input
+                      type="url"
+                      value={round1Data.githubLead}
+                      onChange={(e) => setRound1Data({ ...round1Data, githubLead: e.target.value })}
+                      placeholder="https://github.com/username/project"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="url"
+                      value={round1Data.githubMember2}
+                      onChange={(e) => setRound1Data({ ...round1Data, githubMember2: e.target.value })}
+                      placeholder="Member 2 GitHub URL (Optional)"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-mono focus:border-emerald-500"
+                    />
+                    <input
+                      type="url"
+                      value={round1Data.githubMember3}
+                      onChange={(e) => setRound1Data({ ...round1Data, githubMember3: e.target.value })}
+                      placeholder="Member 3 GitHub URL (Optional)"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-mono focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={round1Submitting}
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 disabled:opacity-50 transition-all cursor-pointer"
+                  >
+                    {round1Submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Submitting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit Round 1 Entry (Free)</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )
           ) : modalMode === 'retrieve' ? (
             <div className="space-y-5">
               <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 text-xs font-mono space-y-1 text-slate-700">

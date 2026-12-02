@@ -93,6 +93,13 @@ export default function AdminPage({ onBackToWebsite }) {
     squad: pricingTiers.find(t => t.id === 'hackathon-squad')?.price || 1000
   });
 
+  // Round 1 Meeting Scheduler Modal State
+  const [meetingModalReg, setMeetingModalReg] = useState(null);
+  const [meetingDate, setMeetingDate] = useState('Tomorrow');
+  const [meetingTime, setMeetingTime] = useState('04:00 PM');
+  const [meetingLink, setMeetingLink] = useState('');
+  const [meetingCopied, setMeetingCopied] = useState(false);
+
   // Keep admin forms in sync whenever cloud Supabase settings finish loading
   useEffect(() => {
     if (paymentSettings) {
@@ -1521,6 +1528,19 @@ export default function AdminPage({ onBackToWebsite }) {
                                 </button>
                               )}
 
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMeetingModalReg(reg);
+                                  setMeetingCopied(false);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
+                                title="Generate & send meeting schedule message directly to participant"
+                              >
+                                <Calendar className="w-3 h-3" />
+                                <span>Schedule Meeting</span>
+                              </button>
+
                               {!reg.checkedIn && (
                                 <button
                                   onClick={() => handleGateCheckIn(reg.ticketId || reg.id)}
@@ -2252,6 +2272,127 @@ export default function AdminPage({ onBackToWebsite }) {
           }}
         />
       )}
+
+      {/* Round 1 Meeting Scheduler Message Generator Modal */}
+      {meetingModalReg && (() => {
+        const attendeeName = meetingModalReg.attendee?.fullName || 'Participant';
+        const teamName = meetingModalReg.attendee?.teamName || 'Your Squad';
+        const topic = meetingModalReg.attendee?.track || 'EduAI Hackathon';
+        const cleanPhone = String(meetingModalReg.attendee?.phone || '').replace(/[^0-9]/g, '');
+        const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+
+        const scheduleMsg = `Hello *${attendeeName}* (Team: *${teamName}*),\n\nGreetings from *TechAstra 2026 — EduAI Hackathon* (Department of B.Sc. Data Science, Smt. CHM College)! 🚀\n\nYour Round 1 submission (*${topic}*) has been received. We have scheduled your Round 1 screening interaction:\n\n📅 *Date:* ${meetingDate}\n⏰ *Time:* ${meetingTime}\n${meetingLink ? `🔗 *Meeting Link / Mode:* ${meetingLink}\n` : '📞 *Mode:* Telephonic / Online Screening Call\n'}\nPlease be available on time with your team details & GitHub repository.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
+
+        return (
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={() => setMeetingModalReg(null)}
+          >
+            <div
+              className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden text-slate-900"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-4 sm:p-5 bg-purple-50 border-b border-purple-200 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <Calendar className="w-5 h-5 text-purple-600" />
+                  <div>
+                    <h3 className="text-sm font-chakra font-black text-slate-900 uppercase">
+                      Schedule Round 1 Meeting
+                    </h3>
+                    <p className="text-[11px] font-mono text-purple-700">
+                      {attendeeName} • {teamName} ({meetingModalReg.attendee?.phone})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMeetingModalReg(null)}
+                  className="p-1.5 rounded-xl bg-white border border-purple-200 text-slate-600 hover:text-slate-900 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">Meeting Date</label>
+                    <input
+                      type="text"
+                      value={meetingDate}
+                      onChange={(e) => setMeetingDate(e.target.value)}
+                      placeholder="e.g. Tomorrow / 04 Dec 2026"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">Meeting Time</label>
+                    <input
+                      type="text"
+                      value={meetingTime}
+                      onChange={(e) => setMeetingTime(e.target.value)}
+                      placeholder="e.g. 04:00 PM"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Google Meet Link / Mode (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={meetingLink}
+                    onChange={(e) => setMeetingLink(e.target.value)}
+                    placeholder="e.g. https://meet.google.com/xxx-xxxx-xxx or Telephonic Call"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Generated Message Preview
+                  </label>
+                  <textarea
+                    readOnly
+                    rows={7}
+                    value={scheduleMsg}
+                    className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-800 focus:outline-none resize-none"
+                  />
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(scheduleMsg);
+                      setMeetingCopied(true);
+                      setTimeout(() => setMeetingCopied(false), 2500);
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-slate-600" />
+                    <span>{meetingCopied ? 'Copied!' : 'Copy Message'}</span>
+                  </button>
+
+                  {waPhone && (
+                    <a
+                      href={`https://wa.me/${waPhone}?text=${encodeURIComponent(scheduleMsg)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition-all text-center"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>Send on WhatsApp</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );
