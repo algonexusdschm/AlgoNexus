@@ -1013,6 +1013,43 @@ export function EventProvider({ children }) {
     return true;
   };
 
+  // Confirm Round 1 Screening Registration for Round 2
+  const confirmRound1Registration = async (ticketId) => {
+    if (!ticketId) return false;
+    const target = extractPassIdentifier(ticketId).toUpperCase();
+    if (!target) return false;
+
+    const updated = registrations.map(reg => {
+      const regTid = (reg.ticketId || '').toUpperCase();
+      if (regTid === target || reg.id === ticketId) {
+        return {
+          ...reg,
+          paymentStatus: 'ROUND1_CONFIRMED',
+          bankName: 'STATUS:ROUND1_CONFIRMED'
+        };
+      }
+      return reg;
+    });
+
+    setRegistrations(updated);
+    try {
+      localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(updated));
+    } catch (e) {}
+
+    broadcastChange('REGISTRATIONS_UPDATED', { ticketId: target, status: 'ROUND1_CONFIRMED' });
+
+    try {
+      await supabase
+        .from('registrations')
+        .update({ bank_name: 'STATUS:ROUND1_CONFIRMED' })
+        .eq('ticket_id', target);
+    } catch (e) {
+      console.warn('Supabase confirmRound1Registration error:', e);
+    }
+
+    return true;
+  };
+
   const loginAdmin = async (password) => {
     const trimmed = (password || '').trim();
     if (!trimmed) {
@@ -1244,6 +1281,7 @@ export function EventProvider({ children }) {
       addRegistration,
       checkInAttendee,
       verifyRegistrationPayment,
+      confirmRound1Registration,
       loginAdmin,
       logoutAdmin,
       addTeamMember,

@@ -26,6 +26,7 @@ export default function AdminPage({ onBackToWebsite }) {
     updatePricingTiers, 
     checkInAttendee, 
     verifyRegistrationPayment,
+    confirmRound1Registration,
     loginAdmin, 
     logoutAdmin,
     addTeamMember,
@@ -1502,16 +1503,9 @@ export default function AdminPage({ onBackToWebsite }) {
                                       <button
                                         type="button"
                                         onClick={async () => {
-                                          try {
-                                            await supabase
-                                              .from('registrations')
-                                              .update({ bank_name: 'STATUS:ROUND1_CONFIRMED' })
-                                              .eq('ticket_id', reg.ticketId);
-                                            setSaveSuccessMsg(`✅ ${reg.attendee?.teamName || reg.ticketId} confirmed for Round 2!`);
-                                            setTimeout(() => setSaveSuccessMsg(''), 4000);
-                                          } catch (err) {
-                                            console.warn('Round 1 confirm error:', err);
-                                          }
+                                          await confirmRound1Registration(reg.ticketId || reg.id);
+                                          setSaveSuccessMsg(`✅ ${reg.attendee?.teamName || reg.ticketId} confirmed for Round 2!`);
+                                          setTimeout(() => setSaveSuccessMsg(''), 4000);
                                         }}
                                         className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
                                       >
