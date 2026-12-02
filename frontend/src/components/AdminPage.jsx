@@ -4,7 +4,7 @@ import {
   Download, Search, Eye, AlertCircle, Save, ExternalLink, ArrowLeft, 
   Users, IndianRupee, Calendar, MapPin, Sparkles, Trophy, Trash2, Copy,
   Crown, UserPlus, UserCheck, Key, EyeOff, UserX, CheckCircle2, ShieldAlert, Edit2,
-  Ticket, Phone, Mail, MessageSquare, Camera, Share2
+  Ticket, Phone, Mail, MessageSquare, Camera, Share2, X
 } from 'lucide-react';
 import { useEvent } from '../context/EventContext';
 import TicketModal from './TicketModal';
@@ -100,7 +100,7 @@ export default function AdminPage({ onBackToWebsite }) {
   const [meetingModalReg, setMeetingModalReg] = useState(null);
   const [meetingDate, setMeetingDate] = useState('Tomorrow');
   const [meetingTime, setMeetingTime] = useState('04:00 PM');
-  const [meetingLink, setMeetingLink] = useState('');
+  const [callerName, setCallerName] = useState('');
   const [meetingCopied, setMeetingCopied] = useState(false);
 
   // Keep admin forms in sync whenever cloud Supabase settings finish loading
@@ -2446,7 +2446,7 @@ export default function AdminPage({ onBackToWebsite }) {
         const cleanPhone = String(meetingModalReg.attendee?.phone || '').replace(/[^0-9]/g, '');
         const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
 
-        const scheduleMsg = `Hello *${attendeeName}* (Team: *${teamName}*),\n\nGreetings from *TechAstra 2026 — EduAI Hackathon* (Department of B.Sc. Data Science, Smt. CHM College)! 🚀\n\nYour Round 1 submission (*${topic}*) has been received. We have scheduled your Round 1 screening interaction:\n\n📅 *Date:* ${meetingDate}\n⏰ *Time:* ${meetingTime}\n${meetingLink ? `🔗 *Meeting Link / Mode:* ${meetingLink}\n` : '📞 *Mode:* Telephonic / Online Screening Call\n'}\nPlease be available on time with your team details & GitHub repository.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
+        const scheduleMsg = `Hello *${attendeeName}* (Team: *${teamName}*),\n\nYour meeting has been scheduled for *TechAstra 2026* Round 1 screening. You will get a call from our team.\n\n📞 *Caller Name:* ${callerName || 'TechAstra Coordinator'}\n📅 *Date:* ${meetingDate}\n⏰ *Time:* ${meetingTime}\n\nPlease be available on your registered number.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
 
         return (
           <div
@@ -2504,13 +2504,13 @@ export default function AdminPage({ onBackToWebsite }) {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Google Meet Link / Mode (Optional)
+                    Caller Name
                   </label>
                   <input
                     type="text"
-                    value={meetingLink}
-                    onChange={(e) => setMeetingLink(e.target.value)}
-                    placeholder="e.g. https://meet.google.com/xxx-xxxx-xxx or Telephonic Call"
+                    value={callerName}
+                    onChange={(e) => setCallerName(e.target.value)}
+                    placeholder="e.g. Parth Salunke / Alisha Khan"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-purple-500"
                   />
                 </div>
