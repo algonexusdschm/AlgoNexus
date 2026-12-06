@@ -232,6 +232,44 @@ function MainEventApp() {
     );
   }
 
+  // Custom 404 Page for unknown URL paths
+  const rawPath = (window.location.pathname || '/').toLowerCase();
+  const isKnownPath =
+    rawPath === '/' ||
+    rawPath === '/index.html' ||
+    rawPath.startsWith('/admin') ||
+    rawPath.startsWith('/verify') ||
+    rawPath.startsWith('/pass') ||
+    rawPath.startsWith('/ticket');
+
+  if (!isKnownPath) {
+    return (
+      <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        <AiUniverse3D />
+        <div className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-8 shadow-xl space-y-5">
+          <div className="text-6xl font-chakra font-black text-blue-600">404</div>
+          <h1 className="text-xl font-chakra font-black text-slate-900 uppercase">
+            Page Not Found
+          </h1>
+          <p className="text-xs font-mono text-slate-600 leading-relaxed">
+            The page you are looking for does not exist or has been moved. Return to the official TechAstra 2026 homepage.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              window.history.pushState({}, '', '/');
+              setCurrentRoute('event');
+              window.scrollTo(0, 0);
+            }}
+            className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white font-chakra font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
+          >
+            Back to TechAstra 2026
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Public Event Website
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col relative selection:bg-sky-500/30 overflow-x-hidden">

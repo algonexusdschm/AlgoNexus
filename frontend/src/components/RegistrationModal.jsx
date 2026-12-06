@@ -51,6 +51,9 @@ export default function RegistrationModal({
   const [round1LookupLoading, setRound1LookupLoading] = useState(false);
   const [round1LookupError, setRound1LookupError] = useState('');
 
+  // Spam Protection Honeypot (invisible to humans, catches bots)
+  const [honeypot, setHoneypot] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState('');
   const [verifyingSuccess, setVerifyingSuccess] = useState(false);
@@ -647,6 +650,7 @@ export default function RegistrationModal({
   // Handle UPI Verification Submission
   const handleUpiSubmit = async (e) => {
     e.preventDefault();
+    if (honeypot) return; // Silent bot block
     const cleanUtr = cleanUtrRaw;
     const hasScreenshot = Boolean(screenshotPreview || screenshotUrl);
 
@@ -705,6 +709,7 @@ export default function RegistrationModal({
   // Handle Round 1 Free Screening Submission
   const handleRound1Submit = async (e) => {
     e.preventDefault();
+    if (honeypot) return; // Silent bot block
     const { fullName, email, phone, college, teamName, member2, member3, topic, githubLead, githubMember2, githubMember3 } = round1Data;
 
     if (!fullName.trim() || fullName.trim().length < 2) {
@@ -1289,6 +1294,16 @@ export default function RegistrationModal({
               /* ROUND 1 FREE SCREENING FORM (TOPIC + GITHUB PROFILES)                     */
               /* ========================================================================= */
               <form onSubmit={handleRound1Submit} className="space-y-4">
+                <input
+                  type="text"
+                  name="website_url_hp"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/90 border border-emerald-200/90 flex items-center justify-between shadow-sm">
                   <div>
                     <div className="flex items-center gap-2">
