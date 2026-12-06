@@ -21,7 +21,7 @@ const STORAGE_KEYS = {
   HEAD_PASSCODE: 'algonexus_head_passcode'
 };
 
-const DEFAULT_HEAD_PASSCODE = 'head2026';
+const DEFAULT_HEAD_PASSCODE = '';
 
 const DEFAULT_TEAM_MEMBERS = [
   {
@@ -29,7 +29,7 @@ const DEFAULT_TEAM_MEMBERS = [
     name: 'Club Data Decoder / Department of Data Science - Event Head',
     email: 'datadecoderschm@gmail.com',
     role: 'Event Head / Lead Organizer',
-    passcode: 'head2026',
+    passcode: '',
     isEventHead: true,
     permissions: ['all'],
     status: 'Active',
@@ -40,7 +40,7 @@ const DEFAULT_TEAM_MEMBERS = [
     name: 'Student & Faculty Coordinators',
     email: 'datadecoderschm@gmail.com',
     role: 'Registration & Verification Lead',
-    passcode: 'reg2026',
+    passcode: '',
     isEventHead: false,
     permissions: ['registrations', 'checkin'],
     status: 'Active',
@@ -51,7 +51,7 @@ const DEFAULT_TEAM_MEMBERS = [
     name: 'Finance & Accounts Desk',
     email: 'datadecoderschm@gmail.com',
     role: 'Finance & Bank Accounts Lead',
-    passcode: 'finance2026',
+    passcode: '',
     isEventHead: false,
     permissions: ['payment-bank', 'registrations'],
     status: 'Active',

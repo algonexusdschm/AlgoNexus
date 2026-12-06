@@ -1801,7 +1801,7 @@ export default function AdminPage({ onBackToWebsite }) {
                   <div>
                     <div className="text-[10px] text-amber-700 uppercase font-mono font-bold">Master Passcode</div>
                     <div className="text-sm font-mono font-black text-slate-900 mt-0.5 tracking-wider">
-                      {revealedPasscodes['head-master'] ? (headPasscode || 'head2026') : '••••••••'}
+                      {revealedPasscodes['head-master'] ? (headPasscode || '••••••••') : '••••••••'}
                     </div>
                   </div>
 
@@ -1814,7 +1814,7 @@ export default function AdminPage({ onBackToWebsite }) {
                       {revealedPasscodes['head-master'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={() => handleCopyPasscode('head-master', headPasscode || 'head2026')}
+                      onClick={() => handleCopyPasscode('head-master', headPasscode || '')}
                       className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1"
                       title="Copy Master Key"
                     >
