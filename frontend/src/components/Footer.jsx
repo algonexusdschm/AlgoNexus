@@ -3,10 +3,12 @@ import { Mail, Phone, MapPin, BrainCircuit, Sparkles } from 'lucide-react';
 import { useEvent } from '../context/EventContext';
 import { EVENT_DETAILS } from '../data/eventData';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
+import TermsModal from './TermsModal';
 
 export default function Footer({ onOpenRegister, onOpenAdmin }) {
   const { eventSettings } = useEvent();
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
 
   return (
     <footer className="bg-white border-t border-slate-200/90 pt-16 pb-12 text-slate-500 text-xs relative overflow-hidden">
@@ -59,6 +61,15 @@ export default function Footer({ onOpenRegister, onOpenAdmin }) {
                   className="hover:text-blue-600 transition-colors cursor-pointer text-left"
                 >
                   Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setIsTermsOpen(true)}
+                  className="hover:text-blue-600 transition-colors cursor-pointer text-left"
+                >
+                  Terms &amp; Conditions
                 </button>
               </li>
             </ul>
@@ -120,6 +131,10 @@ export default function Footer({ onOpenRegister, onOpenAdmin }) {
       <PrivacyPolicyModal
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
+      />
+      <TermsModal
+        isOpen={isTermsOpen}
+        onClose={() => setIsTermsOpen(false)}
       />
     </footer>
   );
