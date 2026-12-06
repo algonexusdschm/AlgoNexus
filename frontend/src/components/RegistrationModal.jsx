@@ -469,17 +469,18 @@ export default function RegistrationModal({
   const upiParams = `pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent(cleanPayeeName)}&am=${passPrice}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
   const universalUpiUrl = `upi://pay?${upiParams}`;
 
-  // Android Direct Package Intent Schemes
+  // Android Direct Package Intent Schemes & iOS Direct App URL Schemes
   const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent || '');
+  const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent || '');
   const gpayIntentUrl = isAndroid 
     ? `intent://pay?${upiParams}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end` 
-    : universalUpiUrl;
+    : isIOS ? `tez://upi/pay?${upiParams}` : universalUpiUrl;
   const phonepeIntentUrl = isAndroid 
     ? `intent://pay?${upiParams}#Intent;scheme=upi;package=com.phonepe.app;end` 
-    : universalUpiUrl;
+    : isIOS ? `phonepe://pay?${upiParams}` : universalUpiUrl;
   const paytmIntentUrl = isAndroid 
     ? `intent://pay?${upiParams}#Intent;scheme=upi;package=net.one97.paytm;end` 
-    : universalUpiUrl;
+    : isIOS ? `paytmmp://pay?${upiParams}` : universalUpiUrl;
 
   // Safe launcher that triggers UPI app directly
   const handleLaunchUpi = (e, url) => {
