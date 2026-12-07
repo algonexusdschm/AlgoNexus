@@ -1050,7 +1050,15 @@ export function EventProvider({ children }) {
     return true;
   };
 
+  const loginAttemptsRef = useRef({ count: 0, lockedUntil: 0 });
+
   const loginAdmin = async (password) => {
+    const now = Date.now();
+    if (loginAttemptsRef.current.lockedUntil > now) {
+      const secs = Math.ceil((loginAttemptsRef.current.lockedUntil - now) / 1000);
+      return { success: false, error: `Too many failed attempts. Try again in ${secs}s.` };
+    }
+
     const trimmed = (password || '').trim();
     if (!trimmed) {
       return { success: false, error: 'Please enter a passcode.' };

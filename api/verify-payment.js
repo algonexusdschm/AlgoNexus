@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 // Vercel Serverless Function: /api/verify-payment
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://vcswkusqdkyhyanytjlc.supabase.co';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZjc3drdXNxZGt5aHlhbnl0amxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4NDg1NjEsImV4cCI6MjEwNjQyNDU2MX0.2u2J3D3ef9YnqScgX0QjlWW8-cjsI0NXyfVt-ZheoA4';
@@ -26,11 +28,33 @@ export default async function handler(req, res) {
         isSimulated
       } = body;
 
-      const isGatewayPaid = Boolean(razorpay_signature && !isSimulated);
-      const paymentStatus = isGatewayPaid ? 'PAID' : (body.paymentStatus || 'PENDING_VERIFICATION');
+      // Never trust client-supplied paymentStatus; verify Razorpay HMAC signature if provided
+      let isGatewayPaid = false;
+      const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
+      if (razorpay_signature && razorpay_order_id && razorpay_payment_id && razorpaySecret) {
+        const expectedSig = crypto
+          .createHmac('sha256', razorpaySecret)
+          .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+          .digest('hex');
+        isGatewayPaid = razorpay_signature === expectedSig;
+      }
+      const paymentStatus = isGatewayPaid ? 'PAID' : 'PENDING_VERIFICATION';
 
       const randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
       const ticketId = `TECH26-${randomCode}`;
+
+      // Allowlist only safe attendee fields (prevent mass assignment)
+      const safeAttendee = registrationData ? {
+        fullName: String(registrationData.fullName || '').slice(0, 100),
+        email: String(registrationData.email || '').slice(0, 120),
+        phone: String(registrationData.phone || '').slice(0, 20),
+        college: String(registrationData.college || '').slice(0, 150),
+        track: String(registrationData.track || '').slice(0, 150),
+        teamName: String(registrationData.teamName || '').slice(0, 100),
+        teamMembers: Array.isArray(registrationData.teamMembers) ? registrationData.teamMembers.slice(0, 3) : [],
+        amount: 1000,
+        passType: 'Hackathon Squad Pass (Team 2-3)'
+      } : {};
 
       const newRegistration = {
         ticketId,
