@@ -896,12 +896,15 @@ export default function RegistrationModal({
   const handleSearchTicket = async (e) => {
     e.preventDefault();
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
+    if (!query || query.length < 6) {
+      setErrorMessage('Please enter your full 10-digit mobile number, email address, 12-digit UTR, or full Ticket ID.');
+      return;
+    }
     setSearchingTicket(true);
     setSearchResult(null);
     setErrorMessage('');
 
-    // 1. Search in local context
+    // 1. Search in local context (exact match only to prevent IDOR enumeration)
     const cleanDigits = query.replace(/[^0-9]/g, '');
     let match = registrations.find(r => {
       const regPhone = (r.attendee?.phone || '').replace(/[^0-9]/g, '');
@@ -910,20 +913,20 @@ export default function RegistrationModal({
       const regId = (r.ticketId || '').toLowerCase();
 
       return (
-        (cleanDigits.length >= 10 && regPhone.includes(cleanDigits)) ||
+        (cleanDigits.length >= 10 && regPhone === cleanDigits) ||
         regEmail === query ||
         regUtr === query ||
         regId === query
       );
     });
 
-    // 2. Query Supabase if not found locally
+    // 2. Query Supabase with exact match only (no wildcard %ilike% enumeration)
     if (!match) {
       try {
         const { data, error } = await supabase
           .from('registrations')
           .select('*')
-          .or(`phone.ilike.%${query}%,email.ilike.%${query}%,utr_number.ilike.%${query}%,ticket_id.ilike.%${query}%`)
+          .or(`phone.eq.${query},email.eq.${query},utr_number.eq.${query.toUpperCase()},ticket_id.eq.${query.toUpperCase()}`)
           .limit(1);
 
         if (data && data.length > 0) {
