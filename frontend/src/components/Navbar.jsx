@@ -40,6 +40,7 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
               <span>Roadmap</span>
             </a>
             <a href="#announcement" className="hover:text-blue-600 transition-colors">Announcement</a>
+            <a href="#schedule" className="hover:text-blue-600 transition-colors">Schedule</a>
             <a href="#passes" className="hover:text-blue-600 transition-colors">Delegate Passes</a>
             <a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a>
           </div>

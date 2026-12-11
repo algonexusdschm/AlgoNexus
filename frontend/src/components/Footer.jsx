@@ -51,6 +51,7 @@ export default function Footer({ onOpenRegister, onOpenAdmin }) {
             <ul className="space-y-2.5 text-xs font-mono">
               <li><a href="#roadmap" className="hover:text-blue-600 transition-colors">Hackathon Roadmap</a></li>
               <li><a href="#announcement" className="hover:text-blue-600 transition-colors">Official Announcement</a></li>
+              <li><a href="#schedule" className="hover:text-blue-600 transition-colors">2-Day Schedule</a></li>
               <li><a href="#passes" className="hover:text-blue-600 transition-colors">Delegate Passes</a></li>
               <li><a href="#faq" className="hover:text-blue-600 transition-colors">Frequently Asked Questions</a></li>
               <li>
