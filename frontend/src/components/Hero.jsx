@@ -269,17 +269,17 @@ export default function Hero({ onOpenRegister }) {
                   <h4 className="text-base sm:text-lg font-chakra font-black text-slate-900">Official Event Poster</h4>
                 </div>
 
-                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm aspect-[3/4] max-h-56 mx-auto">
-                  <img
-                    src="/TechAstra-2026-Poster.jpg"
-                    alt="TechAstra 2026 EduAI Hackathon Official Poster"
-                    className="w-full h-full object-contain"
-                  />
+                <div className="p-4 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center">
+                    <ImageIcon className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <div className="text-xs font-mono font-bold text-slate-800">TechAstra-2026-Poster.pdf</div>
+                  <div className="text-[10px] font-mono text-slate-400">2 Days EduAI Hackathon • ₹1,00,000 Pool</div>
                 </div>
 
                 <div className="flex items-center gap-2.5 pt-2">
                   <a
-                    href="/TechAstra-2026-Poster.jpg"
+                    href="/TechAstra-2026-Poster.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all text-center"
@@ -288,8 +288,8 @@ export default function Hero({ onOpenRegister }) {
                     <span>View Poster</span>
                   </a>
                   <a
-                    href="/TechAstra-2026-Poster.jpg"
-                    download="TechAstra-2026-Poster.jpg"
+                    href="/TechAstra-2026-Poster.pdf"
+                    download="TechAstra-2026-Poster.pdf"
                     className="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-chakra font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 transition-all text-center"
                   >
                     <Download className="w-4 h-4" />
