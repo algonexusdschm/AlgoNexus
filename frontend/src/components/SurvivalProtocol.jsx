@@ -8,7 +8,7 @@ const HACKATHON_STEPS = [
   {
     step: '01',
     title: 'INNOVATOR ENROLLMENT',
-    desc: 'Form an innovator squad (2 to 3 members) and register for the flagship 1 Day AI in EduTech hackathon challenge.',
+    desc: 'Form an innovator squad (2 to 3 members) and register for the flagship 2 Days AI in EduTech hackathon challenge.',
     accent: 'blue'
   },
   {
@@ -19,7 +19,7 @@ const HACKATHON_STEPS = [
   },
   {
     step: '03',
-    title: '1 DAY BUILD SPRINT',
+    title: '2 DAYS BUILD SPRINT',
     desc: 'Develop end-to-end intelligent systems, fine-tune models, connect knowledge stores, and build interactive UI prototypes.',
     accent: 'sky'
   },
@@ -49,7 +49,7 @@ export default function SurvivalProtocol({ onOpenRegister }) {
           <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mono text-xs font-bold">
               <Milestone className="w-4 h-4 text-blue-600" />
-              <span>THE 1 DAY HACKATHON ROADMAP</span>
+              <span>THE 2 DAYS HACKATHON ROADMAP</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-chakra font-black tracking-tight text-slate-900 uppercase">
               HACKATHON PROTOCOL & ROADMAP

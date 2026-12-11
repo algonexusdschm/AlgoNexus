@@ -18,7 +18,7 @@ export const EVENT_DETAILS = {
   phone: "+91 9604449724",
   helpline: "+91 9604449724",
   organizers: "Club Data Decoder, Department of Data Science, Smt. Chandibai Himathmal Mansukhani College",
-  prizePool: "₹20,000"
+  prizePool: "₹1,00,000"
 };
 
 export const FACULTY_COMMITTEE = [];
@@ -142,11 +142,11 @@ export const REGISTRATION_TIERS = [
     currency: "INR",
     type: "team",
     features: [
-      "Guaranteed Entry to 1 Day Flagship Hackathon",
+      "Guaranteed Entry to 2 Days Flagship Hackathon",
       "Covers entire team of 2 to 3 members (Flat ₹1,000 / squad pass)",
       "Breakfast, Lunch, Snacks, Tea & Energy Drinks",
       "Direct 1-on-1 Mentorship from Leading AI & Data Science Industry Experts",
-      "Eligible for ₹20,000 Grand Cash Prize Pool & Awards",
+      "Eligible for ₹1,00,000 Grand Cash Prize Pool & Awards",
       "High-Speed Campus Wi-Fi & AI Developer Sandbox Access",
       "Official Verified Participation Certificates & Swag Kits"
     ],

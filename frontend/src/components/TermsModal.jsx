@@ -27,7 +27,7 @@ const TERMS_LIST = [
     desc: 'Open-source models, APIs, and frameworks are permitted, but all core implementation and integration must be original. Plagiarism or submitting pre-built projects is strictly prohibited.'
   },
   {
-    title: '7. 1-Day Hackathon Schedule & Equipment',
+    title: '7. 2-Day Hackathon Schedule & Equipment',
     desc: 'Round 2 takes place on 20 December 2026 (reporting at 08:00 AM) at Smt. CHM College. Participants must bring their own laptops, chargers, and required accessories.'
   },
   {

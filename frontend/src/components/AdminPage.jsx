@@ -85,7 +85,7 @@ export default function AdminPage({ onBackToWebsite }) {
     registrationOpen: eventSettings.registrationOpen ?? true,
     targetDate: eventSettings.targetDate || '2026-12-20T08:00:00+05:30',
     venue: eventSettings.venue || 'Auditorium & Tech Hub, Main Campus',
-    prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('1,00,000')) ? eventSettings.prizePool : '₹20,000',
+    prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('20,000')) ? eventSettings.prizePool : '₹1,00,000',
     edition: eventSettings.edition || '4th National Edition'
   });
 
@@ -135,7 +135,7 @@ export default function AdminPage({ onBackToWebsite }) {
         registrationOpen: eventSettings.registrationOpen ?? true,
         targetDate: eventSettings.targetDate || '2026-12-20T08:00:00+05:30',
         venue: eventSettings.venue || 'Auditorium & Tech Hub, Main Campus',
-        prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('1,00,000')) ? eventSettings.prizePool : '₹20,000',
+        prizePool: (eventSettings.prizePool && !String(eventSettings.prizePool).includes('2.5') && !String(eventSettings.prizePool).includes('2,50,000') && !String(eventSettings.prizePool).includes('20,000')) ? eventSettings.prizePool : '₹1,00,000',
         edition: eventSettings.edition || '4th National Edition'
       }));
     }

@@ -3,7 +3,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import SurvivalProtocol from './components/SurvivalProtocol';
 import Announcement from './components/Announcement';
-import Gallery from './components/Gallery';
 import PricingSection from './components/PricingSection';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
@@ -296,8 +295,6 @@ function MainEventApp() {
         {/* Official Announcement Section for This Year's Event */}
         <Announcement onOpenRegister={() => handleOpenRegister(pricingTiers[0])} />
 
-        {/* Photo Gallery of Last Year's Event with Centered Modal Lightbox */}
-        <Gallery />
 
         {/* Passes & Pricing Tiers with Razorpay & Bank checkout triggers */}
         <PricingSection onSelectTier={(tier) => handleOpenRegister(tier)} />

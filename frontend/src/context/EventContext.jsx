@@ -81,9 +81,9 @@ export function EventProvider({ children }) {
       const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
       if (saved) {
         const parsed = JSON.parse(saved);
-        const safePrize = (parsed.prizePool && !parsed.prizePool.includes('2.5') && !parsed.prizePool.includes('2,50,000') && !parsed.prizePool.includes('1,00,000'))
+        const safePrize = (parsed.prizePool && !parsed.prizePool.includes('2.5') && !parsed.prizePool.includes('2,50,000') && !parsed.prizePool.includes('20,000'))
           ? parsed.prizePool
-          : '₹20,000';
+          : '₹1,00,000';
         return {
           ...EVENT_DETAILS,
           ...parsed,
@@ -306,7 +306,7 @@ export function EventProvider({ children }) {
             registrationOpen: parsedRegOpen,
             targetDate: (data.target_date !== null && data.target_date !== undefined) ? data.target_date : prev.targetDate,
             venue: (data.venue !== null && data.venue !== undefined && data.venue !== '') ? data.venue : prev.venue,
-            prizePool: (data.prize_pool !== null && data.prize_pool !== undefined && data.prize_pool !== '' && !String(data.prize_pool).includes('2.5') && !String(data.prize_pool).includes('2,50,000') && !String(data.prize_pool).includes('1,00,000')) ? data.prize_pool : '₹20,000'
+            prizePool: (data.prize_pool !== null && data.prize_pool !== undefined && data.prize_pool !== '' && !String(data.prize_pool).includes('2.5') && !String(data.prize_pool).includes('2,50,000') && !String(data.prize_pool).includes('20,000')) ? data.prize_pool : '₹1,00,000'
           };
           try {
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(mapped));

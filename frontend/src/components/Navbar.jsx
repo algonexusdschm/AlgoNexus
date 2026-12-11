@@ -40,7 +40,6 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
               <span>Roadmap</span>
             </a>
             <a href="#announcement" className="hover:text-blue-600 transition-colors">Announcement</a>
-            <a href="#gallery" className="hover:text-blue-600 transition-colors">Memories</a>
             <a href="#passes" className="hover:text-blue-600 transition-colors">Delegate Passes</a>
             <a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a>
           </div>
@@ -97,13 +96,6 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
             className="block py-2 hover:text-blue-600"
           >
             Official Announcement
-          </a>
-          <a
-            href="#gallery"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 hover:text-blue-600"
-          >
-            Photo Memories
           </a>
           <a
             href="#passes"

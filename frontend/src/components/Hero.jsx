@@ -193,7 +193,7 @@ export default function Hero({ onOpenRegister }) {
                     TechAstra 2026 — Official Media
                   </h3>
                   <p className="text-[10px] sm:text-[11px] text-slate-500 font-mono truncate">
-                    1 Day EduAI Hackathon • Department of B.Sc. Data Science
+                    2 Days EduAI Hackathon • Department of B.Sc. Data Science
                   </p>
                 </div>
               </div>
@@ -233,7 +233,7 @@ export default function Hero({ onOpenRegister }) {
                     <FileText className="w-6 h-6 text-blue-600" />
                   </div>
                   <div className="text-xs font-mono font-bold text-slate-800">TechAstra-2026-Brochure.pdf</div>
-                  <div className="text-[10px] font-mono text-slate-400">Official 1 Day Hackathon Rulebook</div>
+                  <div className="text-[10px] font-mono text-slate-400">Official 2 Days Hackathon Rulebook</div>
                 </div>
 
                 <div className="flex items-center gap-2.5 pt-2">

@@ -69,16 +69,16 @@ export default function PricingSection({ onSelectTier }) {
                   </div>
 
                   <p className="text-xs text-slate-600 font-mono mt-2 pb-4 border-b border-slate-100">
-                    Just ₹333 to ₹500 per member. ₹20,000 Prize Pool • Flat ₹1,000 for your entire squad!
+                    Just ₹333 to ₹500 per member. ₹1,00,000 Prize Pool • Flat ₹1,000 for your entire squad!
                   </p>
 
                   {/* Features List */}
                   <ul className="mt-6 space-y-3.5 text-xs font-mono text-slate-700">
                     {(tier.features || []).map((feat, idx) => {
                       const cleanFeat = String(feat || '')
-                        .replace(/₹?2\.5\s*[Ll]\+?/g, '₹20,000')
-                        .replace(/₹?2,50,000\+?/g, '₹20,000')
-                        .replace(/₹?1,00,000\+?/g, '₹20,000')
+                        .replace(/₹?2\.5\s*[Ll]\+?/g, '₹1,00,000')
+                        .replace(/₹?2,50,000\+?/g, '₹1,00,000')
+                        .replace(/₹?20,000\+?/g, '₹1,00,000')
                         .replace(/up to 4 members/gi, '2 to 3 members')
                         .replace(/midnight meals,?\s*/gi, '')
                         .replace(/midnight/gi, '');
