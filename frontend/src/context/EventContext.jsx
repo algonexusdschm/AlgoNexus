@@ -781,21 +781,23 @@ export function EventProvider({ children }) {
       console.warn('Supabase registration insert notice:', err);
     }
 
-    // 2. Also send to local backend
-    try {
-      await fetch('/api/verify-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          registrationData: registrationToSave.attendee,
-          paymentMethod: registrationToSave.paymentMethod,
-          utrNumber: registrationToSave.utrNumber,
-          paymentScreenshot: finalReceiptImage,
-          bankName: registrationToSave.bankName,
-          isSimulated: false
-        })
-      });
-    } catch (err) {}
+    // 2. Also send to local backend for paid Round 2 entries (skip Round 1 free screening)
+    if (registrationToSave.paymentMethod !== 'ROUND1_FREE' && !String(registrationToSave.ticketId || '').startsWith('R1-')) {
+      try {
+        await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            registrationData: registrationToSave.attendee,
+            paymentMethod: registrationToSave.paymentMethod,
+            utrNumber: registrationToSave.utrNumber,
+            paymentScreenshot: finalReceiptImage,
+            bankName: registrationToSave.bankName,
+            isSimulated: false
+          })
+        });
+      } catch (err) {}
+    }
 
     return registrationToSave;
   };
@@ -941,10 +943,12 @@ export function EventProvider({ children }) {
 
       if (rpcErr || (rpcRes && rpcRes.success === false)) {
         console.warn('RPC admin_gate_check_in notice, attempting direct update:', rpcErr || rpcRes?.error);
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(dbMatchId));
+        const filterStr = isUuid ? `ticket_id.ilike.${dbMatchId},id.eq.${dbMatchId}` : `ticket_id.ilike.${dbMatchId}`;
         await supabase
           .from('registrations')
           .update({ checked_in: true, checked_in_at: matchedReg.checkedInAt })
-          .or(`ticket_id.eq.${dbMatchId},id.eq.${dbMatchId}`);
+          .or(filterStr);
       }
     } catch (e) {}
 
@@ -991,10 +995,12 @@ export function EventProvider({ children }) {
 
       if (rpcErr || (rpcRes && rpcRes.success === false)) {
         console.warn('RPC admin_verify_payment notice, attempting direct update:', rpcErr || rpcRes?.error);
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(target));
+        const filterStr = isUuid ? `ticket_id.ilike.${target},id.eq.${target}` : `ticket_id.ilike.${target}`;
         await supabase
           .from('registrations')
           .update({ bank_name: 'STATUS:PAID' })
-          .or(`ticket_id.eq.${target},id.eq.${target}`);
+          .or(filterStr);
       }
     } catch (e) {
       console.warn('Supabase verifyRegistrationPayment error:', e);
@@ -1015,13 +1021,15 @@ export function EventProvider({ children }) {
 
   // Confirm Round 1 Screening Registration for Round 2
   const confirmRound1Registration = async (ticketId) => {
-    if (!ticketId) return false;
+    if (!ticketId) return { success: false, error: 'Missing registration ID.' };
     const target = extractPassIdentifier(ticketId).toUpperCase();
-    if (!target) return false;
+    if (!target) return { success: false, error: 'Invalid registration ID.' };
 
+    const previousRegistrations = registrations;
     const updated = registrations.map(reg => {
-      const regTid = (reg.ticketId || '').toUpperCase();
-      if (regTid === target || reg.id === ticketId) {
+      const regTid = String(reg.ticketId || reg.ticket_id || '').trim().toUpperCase();
+      const regId = String(reg.id || '').trim().toUpperCase();
+      if (regTid === target || regId === target || reg.id === ticketId) {
         return {
           ...reg,
           paymentStatus: 'ROUND1_CONFIRMED',
@@ -1036,18 +1044,57 @@ export function EventProvider({ children }) {
       localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(updated));
     } catch (e) {}
 
-    broadcastChange('REGISTRATIONS_UPDATED', { ticketId: target, status: 'ROUND1_CONFIRMED' });
+    let dbConfirmed = false;
+    let dbErrorMsg = '';
 
+    // 1. Update in Supabase via Secure RPC (required when RLS blocks direct anon UPDATE)
     try {
-      await supabase
-        .from('registrations')
-        .update({ bank_name: 'STATUS:ROUND1_CONFIRMED' })
-        .eq('ticket_id', target);
+      const authPasscode = activeAdminPasscodeRef.current || headPasscode || '';
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc('admin_confirm_round1', {
+        p_ticket_id: target,
+        p_passcode: authPasscode
+      });
+
+      if (!rpcErr && rpcRes && rpcRes.success === true) {
+        dbConfirmed = true;
+      } else if (!rpcErr && rpcRes && rpcRes.success === false) {
+        dbErrorMsg = rpcRes.error || 'Round 1 confirmation rejected by server.';
+      } else {
+        // 2. Fallback to direct update only if RPC is not deployed yet
+        console.warn('RPC admin_confirm_round1 notice, attempting direct update:', rpcErr || rpcRes?.error);
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(target));
+        const filterStr = isUuid ? `ticket_id.ilike.${target},id.eq.${target}` : `ticket_id.ilike.${target}`;
+        const { data: directRows, error: directErr } = await supabase
+          .from('registrations')
+          .update({ bank_name: 'STATUS:ROUND1_CONFIRMED' })
+          .or(filterStr)
+          .select('id');
+
+        if (!directErr && Array.isArray(directRows) && directRows.length > 0) {
+          dbConfirmed = true;
+        } else {
+          dbErrorMsg =
+            rpcErr?.code === 'PGRST202' || String(rpcErr?.message || '').includes('admin_confirm_round1')
+              ? 'Database update blocked by RLS: please run the updated supabase_secure_registrations_rls.sql (admin_confirm_round1) in Supabase SQL Editor.'
+              : (directErr?.message || rpcErr?.message || 'Unable to save Round 1 confirmation to Supabase.');
+        }
+      }
     } catch (e) {
       console.warn('Supabase confirmRound1Registration error:', e);
+      dbErrorMsg = e?.message || 'Network error confirming Round 1 registration.';
     }
 
-    return true;
+    if (!dbConfirmed) {
+      // Revert optimistic update so UI doesn't lie and flip back on next 12s sync
+      setRegistrations(previousRegistrations);
+      try {
+        localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(previousRegistrations));
+      } catch (e) {}
+      return { success: false, error: dbErrorMsg || 'Could not confirm Round 1 registration.' };
+    }
+
+    broadcastChange('REGISTRATIONS_UPDATED', { ticketId: target, status: 'ROUND1_CONFIRMED' });
+    return { success: true };
   };
 
   const loginAttemptsRef = useRef({ count: 0, lockedUntil: 0 });

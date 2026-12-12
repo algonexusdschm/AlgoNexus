@@ -118,6 +118,47 @@ BEGIN
 END;
 $$;
 
+-- 8. SECURE RPC PROCEDURE: admin_confirm_round1
+-- Only executes Round 1 confirmation if the caller provides an active organizer passcode
+CREATE OR REPLACE FUNCTION public.admin_confirm_round1(p_ticket_id TEXT, p_passcode TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_authorized BOOLEAN;
+  v_rows_updated INT;
+BEGIN
+  -- Verify the passcode against team_members
+  SELECT EXISTS (
+    SELECT 1 FROM public.team_members
+    WHERE status = 'Active' 
+      AND (passcode = trim(p_passcode) OR lower(passcode) = lower(trim(p_passcode)))
+  ) INTO v_authorized;
+
+  IF NOT v_authorized THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Unauthorized: Invalid organizer passcode');
+  END IF;
+
+  -- Confirm Round 1 registration for Round 2
+  UPDATE public.registrations
+  SET 
+    bank_name = 'STATUS:ROUND1_CONFIRMED'
+  WHERE 
+    upper(ticket_id) = upper(trim(p_ticket_id)) 
+    OR id::text = trim(p_ticket_id);
+
+  GET DIAGNOSTICS v_rows_updated = ROW_COUNT;
+
+  IF v_rows_updated > 0 THEN
+    RETURN jsonb_build_object('success', true, 'rows_updated', v_rows_updated);
+  ELSE
+    RETURN jsonb_build_object('success', false, 'error', 'No registration found for ticket ID: ' || p_ticket_id);
+  END IF;
+END;
+$$;
+
 -- Grant execution permission to callers
 GRANT EXECUTE ON FUNCTION public.admin_verify_payment(TEXT, TEXT) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.admin_gate_check_in(TEXT, TEXT) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.admin_confirm_round1(TEXT, TEXT) TO anon, authenticated, service_role;

@@ -825,15 +825,23 @@ export default function RegistrationModal({
       });
 
       if (!match) {
+        const safeQ = q.replace(/,/g, '');
+        const phoneQuery = cleanDigits.length >= 10 ? cleanDigits.slice(-10) : safeQ;
         const { data } = await supabase
           .from('registrations')
           .select('*')
-          .or(`ticket_id.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`)
+          .or(`ticket_id.ilike.%${safeQ}%,email.ilike.%${safeQ}%,phone.ilike.%${phoneQuery}%`)
           .limit(5);
 
         if (data && data.length > 0) {
           const r1Row = data.find(row => row.payment_method === 'ROUND1_FREE' || String(row.ticket_id || '').startsWith('R1-'));
           if (r1Row) {
+            const parsedMembers = typeof r1Row.team_members === 'string'
+              ? r1Row.team_members.split(', ').map(m => {
+                  const parts = m.split(': ');
+                  return parts.length === 2 ? { role: parts[0], name: parts[1] } : { role: 'Member', name: m };
+                })
+              : (Array.isArray(r1Row.team_members) ? r1Row.team_members : []);
             match = {
               ticketId: r1Row.ticket_id,
               paymentStatus: r1Row.bank_name?.startsWith('STATUS:') ? r1Row.bank_name.replace('STATUS:', '') : (r1Row.payment_status || ''),
@@ -844,7 +852,7 @@ export default function RegistrationModal({
                 phone: r1Row.phone,
                 college: r1Row.college,
                 teamName: r1Row.team_name,
-                teamMembers: r1Row.team_members || []
+                teamMembers: parsedMembers
               }
             };
           }
@@ -1506,11 +1514,17 @@ export default function RegistrationModal({
                   <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                     <span className="text-xs font-bold text-slate-900">{searchResult.ticketId}</span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                      searchResult.paymentStatus === 'PAID'
+                      searchResult.paymentStatus === 'PAID' || searchResult.paymentStatus === 'ROUND1_CONFIRMED'
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-amber-100 text-amber-800'
                     }`}>
-                      {searchResult.paymentStatus === 'PAID' ? '✓ VERIFIED PASS' : '⏳ PENDING VERIFICATION'}
+                      {searchResult.paymentStatus === 'PAID'
+                        ? '✓ VERIFIED PASS'
+                        : searchResult.paymentStatus === 'ROUND1_CONFIRMED'
+                          ? '✓ ROUND 1 CONFIRMED'
+                          : searchResult.paymentStatus === 'ROUND1_SUBMITTED'
+                            ? '⏳ ROUND 1 SCREENING PENDING'
+                            : '⏳ PENDING VERIFICATION'}
                     </span>
                   </div>
 
@@ -1545,12 +1559,41 @@ export default function RegistrationModal({
                       <Ticket className="w-4 h-4" />
                       <span>Open & Print Official Pass →</span>
                     </button>
+                  ) : searchResult.paymentStatus === 'ROUND1_CONFIRMED' ? (
+                    <div className="space-y-2.5 pt-1">
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
+                        <p className="font-bold">Round 1 Shortlisted &amp; Confirmed!</p>
+                        <p className="text-[11px] text-emerald-800 mt-0.5">
+                          Your team is approved for Round 2. Click below to complete your Round 2 registration and pass payment.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRound1LookupInput(searchResult.ticketId || '');
+                          setRound1VerifiedRecord(null);
+                          setRound1LookupError('');
+                          setModalMode('register');
+                          setStep(1);
+                        }}
+                        className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-chakra font-bold text-xs flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+                      >
+                        <ArrowRight className="w-4 h-4" />
+                        <span>Proceed to Round 2 (Final Payment) →</span>
+                      </button>
+                    </div>
                   ) : (
                     <div className="space-y-2 pt-1">
                       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                        <p className="font-bold">Pass verification in progress:</p>
+                        <p className="font-bold">
+                          {searchResult.paymentStatus === 'ROUND1_SUBMITTED'
+                            ? 'Round 1 screening in progress:'
+                            : 'Pass verification in progress:'}
+                        </p>
                         <p className="text-[11px] text-amber-800 mt-0.5">
-                          Your pass will be shared soon on your registered email or WhatsApp number once verified by the organizers.
+                          {searchResult.paymentStatus === 'ROUND1_SUBMITTED'
+                            ? 'Your Round 1 idea & GitHub submission is under review. You will be notified once shortlisted for Round 2.'
+                            : 'Your pass will be shared soon on your registered email or WhatsApp number once verified by the organizers.'}
                         </p>
                       </div>
                       <div className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between text-xs">

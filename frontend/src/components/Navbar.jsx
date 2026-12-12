@@ -99,6 +99,13 @@ export default function Navbar({ onOpenRegister, onOpenAdmin }) {
             Official Announcement
           </a>
           <a
+            href="#schedule"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 hover:text-blue-600"
+          >
+            2-Day Schedule
+          </a>
+          <a
             href="#passes"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 hover:text-blue-600"

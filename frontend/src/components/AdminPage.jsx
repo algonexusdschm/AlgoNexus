@@ -11,6 +11,20 @@ import TicketModal from './TicketModal';
 import CameraQrScannerModal from './CameraQrScannerModal';
 import { sendDirectToAttendeeWhatsApp } from '../utils/passShare';
 
+const ensureAbsoluteUrl = (url) => {
+  const trimmed = String(url || '').trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+
+const formatWhatsAppPhone = (phone) => {
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
+  return digits;
+};
+
 export default function AdminPage({ onBackToWebsite }) {
   const { 
     eventSettings, 
@@ -157,6 +171,7 @@ export default function AdminPage({ onBackToWebsite }) {
   const [viewScreenshotModal, setViewScreenshotModal] = useState(null);
   const [selectedTicketForPass, setSelectedTicketForPass] = useState(null);
   const [isQrScannerOpen, setIsQrScannerOpen] = useState(false);
+  const [confirmingRound1Id, setConfirmingRound1Id] = useState(null);
 
   // Member Management State
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
@@ -1439,12 +1454,14 @@ export default function AdminPage({ onBackToWebsite }) {
                           .filter(r => r.paymentMethod === 'ROUND1_FREE' || String(r.ticketId || '').startsWith('R1-'))
                           .map((reg) => {
                             const isConfirmed = reg.paymentStatus === 'ROUND1_CONFIRMED' || reg.paymentStatus === 'PAID' || reg.bankName === 'STATUS:ROUND1_CONFIRMED';
-                            const cleanPhone = String(reg.attendee?.phone || '').replace(/[^0-9]/g, '');
-                            const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                            const waPhone = formatWhatsAppPhone(reg.attendee?.phone);
+                            const githubHref = ensureAbsoluteUrl(reg.attendee?.github);
+                            const regKey = reg.ticketId || reg.id;
+                            const isConfirmingThis = confirmingRound1Id === regKey;
                             const confirmMsg = `Hello *${reg.attendee?.fullName || 'Participant'}* (Team: *${reg.attendee?.teamName || 'Squad'}*),\n\nCongratulations! 🎉 Your team has been *CONFIRMED / SHORTLISTED* in Round 1 of *TechAstra 2026 — EduAI Hackathon*!\n\n✅ *Round 1 ID:* ${reg.ticketId}\n📌 *Topic:* ${reg.attendee?.track || 'EduAI'}\n\nYou can now proceed to *Round 2 (Final Payment)* on our website using your Round 1 ID (${reg.ticketId}) or registered phone/email.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
 
                             return (
-                              <tr key={reg.ticketId} className="hover:bg-slate-50/70 transition-colors">
+                              <tr key={reg.ticketId || reg.id} className="hover:bg-slate-50/70 transition-colors">
                                 <td className="p-3.5 font-mono font-bold text-emerald-700">{reg.ticketId}</td>
                                 <td className="p-3.5">
                                   <div className="font-semibold text-slate-900 flex items-center gap-1.5">
@@ -1461,9 +1478,9 @@ export default function AdminPage({ onBackToWebsite }) {
                                 <td className="p-3.5 text-xs text-slate-700">{reg.attendee?.college || 'N/A'}</td>
                                 <td className="p-3.5 space-y-1 max-w-xs">
                                   <div className="font-semibold text-slate-900 text-xs">{reg.attendee?.track || 'N/A'}</div>
-                                  {reg.attendee?.github && (
+                                  {githubHref && (
                                     <a
-                                      href={reg.attendee.github}
+                                      href={githubHref}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="text-[11px] font-mono text-blue-600 hover:underline block truncate"
@@ -1502,15 +1519,31 @@ export default function AdminPage({ onBackToWebsite }) {
                                     {!isConfirmed && (
                                       <button
                                         type="button"
+                                        disabled={isConfirmingThis}
                                         onClick={async () => {
-                                          await confirmRound1Registration(reg.ticketId || reg.id);
-                                          setSaveSuccessMsg(`✅ ${reg.attendee?.teamName || reg.ticketId} confirmed for Round 2!`);
-                                          setTimeout(() => setSaveSuccessMsg(''), 4000);
+                                          setConfirmingRound1Id(regKey);
+                                          try {
+                                            const res = await confirmRound1Registration(regKey);
+                                            if (res && res.success) {
+                                              const msg = `✅ ${reg.attendee?.teamName || reg.ticketId} confirmed for Round 2!`;
+                                              setSaveSuccessMsg(msg);
+                                              setScanMessage({ success: true, text: msg });
+                                              setTimeout(() => setSaveSuccessMsg(''), 4000);
+                                              setTimeout(() => setScanMessage(null), 4000);
+                                            } else {
+                                              setScanMessage({
+                                                success: false,
+                                                text: res?.error || `Failed to confirm ${reg.ticketId}. Please verify database permissions and try again.`
+                                              });
+                                            }
+                                          } finally {
+                                            setConfirmingRound1Id(null);
+                                          }
                                         }}
-                                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
+                                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[10px] font-bold flex items-center gap-1 transition-all shadow-sm cursor-pointer"
                                       >
-                                        <Check className="w-3 h-3" />
-                                        <span>Confirm Round 1</span>
+                                        {isConfirmingThis ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                                        <span>{isConfirmingThis ? 'Confirming...' : 'Confirm Round 1'}</span>
                                       </button>
                                     )}
 
@@ -1573,15 +1606,23 @@ export default function AdminPage({ onBackToWebsite }) {
                             </div>
                             <div className="text-[11px] text-blue-600 font-mono mt-1 flex items-center gap-1">
                               <Mail className="w-3 h-3 text-blue-500 shrink-0" />
-                              <a href={`mailto:${reg.attendee?.email}`} className="hover:underline truncate max-w-[200px] inline-block font-medium">
-                                {reg.attendee?.email || 'N/A'}
-                              </a>
+                              {reg.attendee?.email ? (
+                                <a href={`mailto:${reg.attendee.email}`} className="hover:underline truncate max-w-[200px] inline-block font-medium">
+                                  {reg.attendee.email}
+                                </a>
+                              ) : (
+                                <span className="text-slate-400">N/A</span>
+                              )}
                             </div>
                             <div className="text-[11px] text-slate-700 font-mono mt-0.5 flex items-center gap-1 flex-wrap">
                               <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                              <a href={`tel:${reg.attendee?.phone}`} className="hover:underline font-bold text-slate-800">
-                                {reg.attendee?.phone || 'N/A'}
-                              </a>
+                              {reg.attendee?.phone ? (
+                                <a href={`tel:${reg.attendee.phone}`} className="hover:underline font-bold text-slate-800">
+                                  {reg.attendee.phone}
+                                </a>
+                              ) : (
+                                <span className="text-slate-400">N/A</span>
+                              )}
                               {reg.attendee?.phone && (
                                 <button
                                   type="button"
@@ -2437,8 +2478,7 @@ export default function AdminPage({ onBackToWebsite }) {
         const attendeeName = meetingModalReg.attendee?.fullName || 'Participant';
         const teamName = meetingModalReg.attendee?.teamName || 'Your Squad';
         const topic = meetingModalReg.attendee?.track || 'EduAI Hackathon';
-        const cleanPhone = String(meetingModalReg.attendee?.phone || '').replace(/[^0-9]/g, '');
-        const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+        const waPhone = formatWhatsAppPhone(meetingModalReg.attendee?.phone);
 
         const scheduleMsg = `Hello *${attendeeName}* (Team: *${teamName}*),\n\nYour meeting has been scheduled for *TechAstra 2026* Round 1 screening. You will get a call from our team.\n\n📞 *Caller Name:* ${callerName || 'TechAstra Coordinator'}\n📅 *Date:* ${meetingDate}\n⏰ *Time:* ${meetingTime}\n\nPlease be available on your registered number.\n\nRegards,\n*TechAstra 2026 Organizing Committee*`;
 

@@ -102,7 +102,7 @@ function MainEventApp() {
 
         if (!ticketId) {
           const pathname = window.location.pathname || '';
-          const match = pathname.match(/\/verify\/([^/]+)/i);
+          const match = pathname.match(/\/(?:verify|pass|ticket)\/([^/]+)/i);
           if (match) {
             ticketId = match[1];
           }
@@ -125,20 +125,26 @@ function MainEventApp() {
         }
 
         // 2. Fetch directly from Supabase
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ticketId);
+        const safeTicketId = ticketId.replace(/,/g, '');
+        const orFilter = isUuid ? `ticket_id.ilike.${safeTicketId},id.eq.${safeTicketId}` : `ticket_id.ilike.${safeTicketId}`;
         const { data, error } = await supabase
           .from('registrations')
           .select('*')
-          .or(`ticket_id.ilike.${ticketId},id.eq.${ticketId}`)
+          .or(orFilter)
           .maybeSingle();
 
         if (data && !error) {
+          const status = (data.bank_name === 'STATUS:PAID' || data.bank_name === 'PAID')
+            ? 'PAID'
+            : (data.bank_name?.startsWith('STATUS:') ? data.bank_name.replace('STATUS:', '') : 'PENDING_VERIFICATION');
           const formatted = {
             id: data.id,
             ticketId: data.ticket_id || ticketId,
             orderId: data.utr_number || data.ticket_id,
             amountPaid: Number(data.amount) || 1000,
             passType: data.tier_name || 'Hackathon Squad Pass',
-            paymentStatus: (data.bank_name === 'STATUS:PAID' || data.bank_name === 'PAID') ? 'PAID' : 'PENDING_VERIFICATION',
+            paymentStatus: status,
             attendee: {
               fullName: data.full_name,
               email: data.email,

@@ -5,7 +5,7 @@ const SECTORS = [
   { id: 'hero', name: '01 // TECHASTRA WORLD', short: '01' },
   { id: 'roadmap', name: '02 // 2 DAYS ROADMAP', short: '02' },
   { id: 'announcement', name: '03 // 2 DAYS BRIEFING', short: '03' },
-  { id: 'gallery', name: '04 // MEMORIES VAULT', short: '04' },
+  { id: 'schedule', name: '04 // 2-DAY SCHEDULE', short: '04' },
   { id: 'passes', name: '05 // DELEGATE PASSES', short: '05' },
   { id: 'faq', name: '06 // INTEL & FAQS', short: '06' }
 ];

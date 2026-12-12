@@ -88,10 +88,9 @@ export default async function handler(req, res) {
           },
           body: JSON.stringify({
             ticket_id: newRegistration.ticketId,
-            tier_id: registrationData?.tierId || 'solo-coder',
+            tier_id: registrationData?.tierId || 'hackathon-squad',
             tier_name: newRegistration.passType,
             amount: newRegistration.amountPaid,
-            payment_status: newRegistration.paymentStatus,
             full_name: newRegistration.attendee.fullName,
             email: newRegistration.attendee.email,
             phone: newRegistration.attendee.phone,
@@ -99,12 +98,14 @@ export default async function handler(req, res) {
             track: newRegistration.attendee.track,
             team_name: newRegistration.attendee.teamName,
             team_members: Array.isArray(newRegistration.attendee.teamMembers)
-              ? newRegistration.attendee.teamMembers.join(', ')
+              ? newRegistration.attendee.teamMembers.map(m => (typeof m === 'object' && m !== null ? `${m.role ? m.role + ': ' : ''}${m.name || ''}` : String(m))).filter(Boolean).join(', ')
               : String(newRegistration.attendee.teamMembers || ''),
             payment_method: newRegistration.paymentMethod,
             utr_number: newRegistration.utrNumber,
             payment_screenshot: newRegistration.paymentScreenshot,
-            bank_name: newRegistration.bankName,
+            bank_name: newRegistration.bankName && newRegistration.bankName.startsWith('STATUS:')
+              ? newRegistration.bankName
+              : `STATUS:${newRegistration.paymentStatus}`,
             checked_in: false
           })
         });
